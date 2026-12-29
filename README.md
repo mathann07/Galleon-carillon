@@ -18,6 +18,7 @@ Galleon carillon/
     ├── chords.js       # Harmonic chord sequences and acoustic gate unlocks
     ├── gravity.js      # 90-degree clockwise gravity rotation every 5 actions
     ├── hud.js          # Unified HUD (level, actions, gravity, bells, chord, gates)
+    ├── tutorial.js     # Level 1 guided tutorial room objectives
     ├── ballast.js      # Movable cannon ballast physics, collisions, and lock plates
     ├── input.js        # Keyboard controls (Arrow keys, WASD, Space/E)
     ├── player.js       # Player diver character, animations, and AABB collision detection

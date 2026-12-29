@@ -933,6 +933,10 @@
       GC.Gravity.drawGravityHud(ctx, state.gravity, config);
     }
 
+    if (state.tutorial && GC.Tutorial) {
+      GC.Tutorial.drawTutorialCard(ctx, state.tutorial, config);
+    }
+
     if (state.player && GC.Player) {
       GC.Player.drawPlayer(ctx, state.player, config);
     }

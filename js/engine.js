@@ -17,6 +17,7 @@
     state.chords = GC.Chords.createChordSystem();
     state.gravity = GC.Gravity.createGravitySystem();
     state.hud = GC.Hud.createHudState();
+    state.tutorial = GC.Tutorial.createTutorialState();
     state.gameOver = false;
     state.gameOverReason = "";
     const input = GC.Input.createInput();
@@ -30,12 +31,14 @@
       state.chords = GC.Chords.createChordSystem();
       state.gravity = GC.Gravity.createGravitySystem();
       state.hud = GC.Hud.createHudState();
+      state.tutorial = GC.Tutorial.createTutorialState();
       state.gameOver = false;
       state.gameOverReason = "";
     }
 
     function handleBellStruck(bell) {
       if (state.gameOver) return;
+      GC.Tutorial.notifyBellStrike(state.tutorial);
       GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
       const prevUnlocked = state.chords.chords.filter(function (c) { return c.unlocked; }).length;
       const prevWrong = state.chords.wrongFlash;
@@ -238,6 +241,7 @@
         GC.Chords.updateChordSystem(state.chords, dt);
         GC.Gravity.updateGravitySystem(state.gravity, dt);
         GC.Hud.updateHud(state.hud, dt);
+        GC.Tutorial.updateTutorial(state.tutorial, state, dt);
         canvas.style.cursor = hoveredBell ? "pointer" : "default";
       } else {
         canvas.style.cursor = "pointer";

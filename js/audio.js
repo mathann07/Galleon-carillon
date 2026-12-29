@@ -195,6 +195,33 @@
       osc.stop(now + 0.9);
     }
 
+    function playLevelComplete() {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+
+      const notes = [261.63, 329.63, 392.0, 523.25];
+      for (let i = 0; i < notes.length; i += 1) {
+        const delay = i * 0.14;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        const t = audioCtx.currentTime + delay;
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(notes[i], t);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+
+        osc.connect(env);
+        env.connect(underwaterFilter);
+        osc.start(t);
+        osc.stop(t + 1.45);
+      }
+    }
+
     return {
       unlock: unlock,
       playBellTone: playBellTone,
@@ -202,6 +229,7 @@
       playGateClose: playGateClose,
       playGravityShift: playGravityShift,
       playGameOver: playGameOver,
+      playLevelComplete: playLevelComplete,
     };
   }
 

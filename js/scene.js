@@ -945,7 +945,37 @@
     drawBubbles(ctx, state.bubbles, time);
     drawKelp(ctx, state.kelp, "front", palette, time);
 
-    if (state.gameOver) {
+    if (state.levelComplete) {
+      ctx.save();
+      ctx.fillStyle = "rgba(3, 18, 28, 0.78)";
+      ctx.fillRect(0, 0, world.width, world.height);
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 44px Georgia, serif";
+      ctx.fillStyle = "#68e2db";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+      ctx.shadowBlur = 12;
+      ctx.fillText("LEVEL 1 COMPLETE", world.centerX, world.centerY - 40);
+
+      ctx.font = "18px Georgia, serif";
+      ctx.fillStyle = "#efd49d";
+      ctx.fillText("All Harmonic Chords Played \u00B7 Acoustic Gates Unlocked", world.centerX, world.centerY - 2);
+
+      const actions = state.hud ? state.hud.totalActions : 0;
+      const locks = state.ballast ? state.ballast.engagedCount : 0;
+      ctx.font = "14px Georgia, serif";
+      ctx.fillStyle = "rgba(180, 232, 236, 0.92)";
+      ctx.fillText(
+        "Actions: " + actions + "   \u00B7   Gates: 3 / 3   \u00B7   Ballast Locks: " + locks + " / 3",
+        world.centerX,
+        world.centerY + 34
+      );
+
+      ctx.font = "bold 14px Georgia, serif";
+      ctx.fillStyle = "#f0c878";
+      ctx.fillText("Press R, ENTER, SPACE or Click to Replay", world.centerX, world.centerY + 76);
+      ctx.restore();
+    } else if (state.gameOver) {
       ctx.save();
       ctx.fillStyle = "rgba(8, 2, 4, 0.72)";
       ctx.fillRect(0, 0, world.width, world.height);

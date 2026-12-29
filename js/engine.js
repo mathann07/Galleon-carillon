@@ -19,6 +19,7 @@
     state.hud = GC.Hud.createHudState();
     state.tutorial = GC.Tutorial.createTutorialState();
     state.gameOver = false;
+    state.levelComplete = false;
     state.gameOverReason = "";
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
@@ -33,11 +34,12 @@
       state.hud = GC.Hud.createHudState();
       state.tutorial = GC.Tutorial.createTutorialState();
       state.gameOver = false;
+      state.levelComplete = false;
       state.gameOverReason = "";
     }
 
     function handleBellStruck(bell) {
-      if (state.gameOver) return;
+      if (state.gameOver || state.levelComplete) return;
       GC.Tutorial.notifyBellStrike(state.tutorial);
       GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
       const prevUnlocked = state.chords.chords.filter(function (c) { return c.unlocked; }).length;
@@ -46,7 +48,12 @@
       const newUnlocked = state.chords.chords.filter(function (c) { return c.unlocked; }).length;
 
       GC.Hud.recordAction(state.hud);
-      if (newUnlocked > prevUnlocked) {
+      if (state.chords.allUnlocked) {
+        state.levelComplete = true;
+        GC.Hud.showFeedback(state.hud, "success", "\u2713 LEVEL 1 COMPLETE!");
+        if (audio.playLevelComplete) audio.playLevelComplete();
+        return;
+      } else if (newUnlocked > prevUnlocked) {
         GC.Hud.showFeedback(state.hud, "success", "\u2713 CHORD COMPLETE \u00B7 GATE UNLOCKED");
       } else if (state.chords.wrongFlash > prevWrong) {
         GC.Hud.showFeedback(state.hud, "error", "\u2715 INCORRECT BELL (" + bell.note + ") \u00B7 RESET");
@@ -150,7 +157,7 @@
 
     function handlePointerDown(e) {
       audio.unlock();
-      if (state.gameOver) {
+      if (state.gameOver || state.levelComplete) {
         resetGame();
         return;
       }
@@ -168,7 +175,7 @@
 
     function handleFirstKeyDown(e) {
       audio.unlock();
-      if (state.gameOver) {
+      if (state.gameOver || state.levelComplete) {
         if (e && (e.code === "KeyR" || e.code === "Enter" || e.code === "Space")) {
           resetGame();
         }
@@ -200,7 +207,7 @@
       const gravityDir = GC.Gravity.getDirection(state.gravity);
       GC.Entities.updateState(state, dt, gravityDir);
 
-      if (!state.gameOver) {
+      if (!state.gameOver && !state.levelComplete) {
         const gateColliders = GC.Chords.getLockedGateColliders(state.chords);
         GC.Player.updatePlayer(
           state.player,

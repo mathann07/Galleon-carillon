@@ -277,6 +277,9 @@
       for (let k = 0; k < colliders.length; k += 1) {
         const box = colliders[k];
         if (aabbOverlap(c, box)) {
+          if (Math.abs(c.vy) > 65 && audio && audio.playCollision) {
+            audio.playCollision(Math.abs(c.vy) / 200);
+          }
           if (c.vy >= 0) {
             c.y = box.y - c.height;
             if (gy > 0) c.grounded = true;

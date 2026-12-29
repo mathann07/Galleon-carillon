@@ -7,6 +7,7 @@
     let ctx = null;
     let masterGain = null;
     let underwaterFilter = null;
+    let ambientStarted = false;
 
     function ensureContext() {
       if (ctx) return ctx;
@@ -28,11 +29,65 @@
       return ctx;
     }
 
+    function startAmbientMusic() {
+      const audioCtx = ensureContext();
+      if (!audioCtx || ambientStarted) return;
+      ambientStarted = true;
+
+      // Deep looping underwater drone & gentle harmonic pad
+      const droneFreqs = [65.41, 98.0, 146.83]; // C2, G2, D3
+      const ambGain = audioCtx.createGain();
+      ambGain.gain.value = 0.08;
+      ambGain.connect(underwaterFilter);
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.12;
+      lfoGain.gain.value = 0.025;
+      lfo.connect(lfoGain);
+      lfoGain.connect(ambGain.gain);
+      lfo.start();
+
+      for (let i = 0; i < droneFreqs.length; i += 1) {
+        const osc = audioCtx.createOscillator();
+        osc.type = i === 0 ? "sine" : "triangle";
+        osc.frequency.value = droneFreqs[i];
+        const voiceGain = audioCtx.createGain();
+        voiceGain.gain.value = i === 0 ? 0.55 : 0.22;
+        osc.connect(voiceGain);
+        voiceGain.connect(ambGain);
+        osc.start();
+      }
+    }
+
+    function playCollision(intensity) {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") return;
+
+      const vol = Math.min(0.24, Math.max(0.04, (intensity || 0.5) * 0.2));
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.11);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(vol, now + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      osc.connect(env);
+      env.connect(underwaterFilter);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
     function unlock() {
       const audioCtx = ensureContext();
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume().catch(function () {});
       }
+      startAmbientMusic();
     }
 
     function playBellTone(frequency, timbre) {
@@ -224,6 +279,8 @@
 
     return {
       unlock: unlock,
+      startAmbientMusic: startAmbientMusic,
+      playCollision: playCollision,
       playBellTone: playBellTone,
       playGateOpen: playGateOpen,
       playGateClose: playGateClose,

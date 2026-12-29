@@ -911,6 +911,10 @@
     drawShipStructuresAndProps(ctx, layout, palette, time);
     drawSeabedFloor(ctx, palette);
 
+    if (state.mechanisms && GC.Mechanisms) {
+      GC.Mechanisms.drawMechanisms(ctx, state.mechanisms, time, config);
+    }
+
     if (state.bells && GC.Bells) {
       GC.Bells.drawBells(ctx, state.bells, time, config);
     }

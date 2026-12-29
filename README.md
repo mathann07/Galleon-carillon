@@ -14,6 +14,7 @@ Galleon carillon/
     ├── level.js        # Sunken galleon deck platforms, structures, ropes, chains, and props
     ├── audio.js        # Web Audio API underwater carillon bell synthesizer
     ├── bells.js        # Tuned deck bells with unique musical tones and visual styles
+    ├── mechanisms.js   # Ropes, rotating pulleys, and reactive ballast counterweights
     ├── input.js        # Keyboard controls (Arrow keys, WASD, Space/E)
     ├── player.js       # Player diver character, animations, and AABB collision detection
     ├── entities.js     # Ambient bubbles, plankton, light rays, and kelp state

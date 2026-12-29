@@ -12,8 +12,13 @@
     const state = GC.Entities.createInitialState(config);
     state.player = GC.Player.createPlayer(config);
     state.bells = GC.Bells.createBells();
+    state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
+
+    function handleBellStruck(bell) {
+      GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
+    }
 
     const world = config.world;
     const display = config.display;
@@ -107,7 +112,14 @@
       audio.unlock();
       const worldPos = screenToWorld(e.clientX, e.clientY);
       hoverWorldPos = worldPos;
-      GC.Bells.strikeBellAtPoint(state.bells, worldPos.x, worldPos.y, state.player, audio);
+      GC.Bells.strikeBellAtPoint(
+        state.bells,
+        worldPos.x,
+        worldPos.y,
+        state.player,
+        audio,
+        handleBellStruck
+      );
     }
 
     function handleFirstKeyDown() {
@@ -136,8 +148,10 @@
         input,
         audio,
         dt,
-        hoverWorldPos
+        hoverWorldPos,
+        handleBellStruck
       );
+      GC.Mechanisms.updateMechanisms(state.mechanisms, dt);
       canvas.style.cursor = hoveredBell ? "pointer" : "default";
 
       GC.Scene.render(ctx, viewport, state, config);

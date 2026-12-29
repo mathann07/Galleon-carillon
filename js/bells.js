@@ -225,7 +225,7 @@
     return null;
   }
 
-  function strikeNearestBell(bells, player, audioEngine) {
+  function strikeNearestBell(bells, player, audioEngine, onStrike) {
     const target = findNearestInRange(bells, player);
     if (!target) {
       if (player && GC.Player) {
@@ -239,11 +239,13 @@
     if (GC.Player) {
       GC.Player.triggerStrike(player, target.x);
     }
-    strikeBell(target, audioEngine, swingDir);
+    if (strikeBell(target, audioEngine, swingDir) && onStrike) {
+      onStrike(target);
+    }
     return target;
   }
 
-  function strikeBellAtPoint(bells, worldX, worldY, player, audioEngine) {
+  function strikeBellAtPoint(bells, worldX, worldY, player, audioEngine, onStrike) {
     const bell = getHoveredBell(bells, worldX, worldY);
     if (!bell) return null;
 
@@ -257,11 +259,13 @@
         GC.Player.triggerStrike(player, bell.x);
       }
     }
-    strikeBell(bell, audioEngine, swingDir);
+    if (strikeBell(bell, audioEngine, swingDir) && onStrike) {
+      onStrike(bell);
+    }
     return bell;
   }
 
-  function updateBells(bells, player, input, audioEngine, dt, hoverWorldPos) {
+  function updateBells(bells, player, input, audioEngine, dt, hoverWorldPos, onStrike) {
     const px = player ? player.x + player.width * 0.5 : -9999;
     const py = player ? player.y + player.height * 0.5 : -9999;
     const hoveredBell = hoverWorldPos
@@ -269,7 +273,7 @@
       : null;
 
     if (input && input.consumeStrike && input.consumeStrike()) {
-      strikeNearestBell(bells, player, audioEngine);
+      strikeNearestBell(bells, player, audioEngine, onStrike);
     }
 
     for (let i = 0; i < bells.length; i += 1) {

@@ -57,7 +57,6 @@
   }
 
   function drawReefLayers(ctx, palette) {
-    // Far jagged reef ridge
     ctx.fillStyle = palette.farReef;
     ctx.beginPath();
     ctx.moveTo(-900, 900);
@@ -72,78 +71,180 @@
     ctx.closePath();
     ctx.fill();
 
-    // Midground rocky outcrops framing the wreck
     ctx.fillStyle = palette.midReef;
     ctx.beginPath();
     ctx.moveTo(-900, 900);
-    ctx.lineTo(-900, 590);
-    ctx.quadraticCurveTo(-240, 525, 120, 575);
-    ctx.lineTo(210, 530);
-    ctx.lineTo(265, 572);
-    ctx.quadraticCurveTo(380, 598, 520, 610);
-    ctx.quadraticCurveTo(790, 625, 975, 575);
-    ctx.lineTo(1065, 520);
-    ctx.lineTo(1140, 558);
-    ctx.quadraticCurveTo(1380, 510, 2200, 585);
+    ctx.lineTo(-900, 610);
+    ctx.quadraticCurveTo(-240, 545, 120, 595);
+    ctx.lineTo(210, 560);
+    ctx.lineTo(265, 592);
+    ctx.quadraticCurveTo(640, 620, 1025, 595);
+    ctx.lineTo(1110, 555);
+    ctx.lineTo(1190, 590);
+    ctx.quadraticCurveTo(1460, 540, 2200, 605);
     ctx.lineTo(2200, 900);
     ctx.closePath();
     ctx.fill();
   }
 
-  function drawSeabedBack(ctx, palette) {
-    ctx.fillStyle = palette.seabedBack;
-    ctx.beginPath();
-    ctx.moveTo(-900, 1200);
-    ctx.lineTo(-900, 608);
-    ctx.bezierCurveTo(-300, 560, 160, 590, 460, 598);
-    ctx.bezierCurveTo(740, 606, 1020, 568, 1380, 584);
-    ctx.bezierCurveTo(1660, 596, 1940, 575, 2200, 608);
-    ctx.lineTo(2200, 1200);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawSeabedFront(ctx, palette) {
-    const sandGrad = ctx.createLinearGradient(0, 570, 0, 760);
+  function drawSeabedFloor(ctx, palette) {
+    const sandGrad = ctx.createLinearGradient(0, 615, 0, 780);
     sandGrad.addColorStop(0, palette.seabedMid);
-    sandGrad.addColorStop(0.42, palette.seabedFront);
-    sandGrad.addColorStop(1, "#01060b");
+    sandGrad.addColorStop(0.45, palette.seabedFront);
+    sandGrad.addColorStop(1, "#010509");
 
     ctx.fillStyle = sandGrad;
     ctx.beginPath();
     ctx.moveTo(-900, 1200);
-    ctx.lineTo(-900, 628);
-    ctx.bezierCurveTo(-280, 590, 140, 622, 410, 604);
-    ctx.bezierCurveTo(600, 592, 745, 626, 940, 610);
-    ctx.bezierCurveTo(1160, 592, 1480, 624, 2200, 610);
+    ctx.lineTo(-900, 642);
+    ctx.bezierCurveTo(-240, 608, 160, 646, 480, 634);
+    ctx.bezierCurveTo(760, 624, 1040, 650, 1460, 630);
+    ctx.bezierCurveTo(1760, 616, 1980, 640, 2200, 634);
     ctx.lineTo(2200, 1200);
     ctx.closePath();
     ctx.fill();
 
-    // Soft caustic rim along sand crest
     ctx.strokeStyle = palette.seabedHighlight;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-360, 606);
-    ctx.bezierCurveTo(-40, 606, 160, 620, 410, 604);
-    ctx.bezierCurveTo(600, 592, 745, 626, 940, 610);
-    ctx.bezierCurveTo(1160, 592, 1420, 616, 1680, 612);
+    ctx.moveTo(-400, 624);
+    ctx.bezierCurveTo(-40, 624, 180, 644, 480, 634);
+    ctx.bezierCurveTo(760, 624, 1040, 650, 1460, 630);
+    ctx.stroke();
+  }
+
+  function drawHullBackdrop(ctx, palette, time) {
+    // Main lower ship hull framing the deck environment
+    const hullGrad = ctx.createLinearGradient(0, 420, 0, 680);
+    hullGrad.addColorStop(0, palette.hullLight);
+    hullGrad.addColorStop(0.4, palette.hullMid);
+    hullGrad.addColorStop(1, palette.hullDark);
+
+    ctx.fillStyle = hullGrad;
+    ctx.beginPath();
+    ctx.moveTo(78, 446);
+    ctx.lineTo(334, 446);
+    ctx.lineTo(398, 556);
+    ctx.lineTo(862, 556);
+    ctx.lineTo(926, 430);
+    ctx.lineTo(1214, 430);
+    ctx.quadraticCurveTo(1232, 535, 1148, 634);
+    ctx.lineTo(164, 638);
+    ctx.quadraticCurveTo(96, 565, 78, 446);
+    ctx.closePath();
+    ctx.fill();
+
+    // Horizontal hull planking lines
+    ctx.strokeStyle = "rgba(8, 10, 12, 0.55)";
+    ctx.lineWidth = 2;
+    const plankYs = [496, 528, 566, 598, 622];
+    for (let i = 0; i < plankYs.length; i += 1) {
+      const py = plankYs[i];
+      ctx.beginPath();
+      ctx.moveTo(106 + i * 10, py);
+      ctx.quadraticCurveTo(640, py + 12, 1192 - i * 10, py);
+      ctx.stroke();
+    }
+
+    // Back bulwark wall & railing posts behind the main deck
+    ctx.fillStyle = "rgba(22, 16, 14, 0.85)";
+    ctx.fillRect(326, 502, 608, 54);
+    ctx.fillStyle = palette.hullTrim;
+    ctx.fillRect(322, 496, 616, 8);
+    for (let rx = 342; rx <= 916; rx += 38) {
+      ctx.fillRect(rx, 504, 6, 52);
+    }
+
+    // Bowsprit jutting left from forecastle
+    ctx.strokeStyle = palette.hullTrim;
+    ctx.lineWidth = 10;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(118, 458);
+    ctx.lineTo(-28, 376);
     ctx.stroke();
 
-    // Scattered small seabed stones near the keel
-    ctx.fillStyle = "#031018";
-    const rocks = [
-      { x: 325, y: 626, rx: 18, ry: 8 },
-      { x: 348, y: 632, rx: 10, ry: 5 },
-      { x: 890, y: 628, rx: 22, ry: 9 },
-      { x: 924, y: 635, rx: 12, ry: 6 },
-    ];
-    for (let i = 0; i < rocks.length; i += 1) {
-      const r = rocks[i];
+    // Forecastle & Quarterdeck railings
+    ctx.fillStyle = palette.hullTrim;
+    ctx.fillRect(96, 404, 232, 6);
+    for (let fx = 108; fx <= 316; fx += 28) {
+      ctx.fillRect(fx, 410, 5, 36);
+    }
+    ctx.fillRect(926, 388, 276, 6);
+    for (let qx = 936; qx <= 1188; qx += 30) {
+      ctx.fillRect(qx, 394, 5, 36);
+    }
+
+    // Quarterdeck captain's cabin structure with glowing mullioned windows
+    ctx.fillStyle = palette.hullMid;
+    ctx.fillRect(1042, 316, 146, 114);
+    ctx.strokeStyle = palette.hullTrim;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(1042, 316, 146, 114);
+
+    // Roof cornice over cabin
+    ctx.fillStyle = palette.woodTop;
+    ctx.fillRect(1034, 306, 162, 12);
+
+    const flicker = 0.84 + Math.sin(time * 2.2) * 0.1 + Math.sin(time * 5.3) * 0.05;
+    const cabinGlow = ctx.createRadialGradient(1115, 366, 8, 1115, 366, 95);
+    cabinGlow.addColorStop(0, "rgba(255, 200, 108, " + (0.36 * flicker).toFixed(3) + ")");
+    cabinGlow.addColorStop(1, "rgba(255, 165, 65, 0)");
+    ctx.fillStyle = cabinGlow;
+    ctx.beginPath();
+    ctx.arc(1115, 366, 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    const winXs = [1062, 1102, 1142];
+    for (let w = 0; w < winXs.length; w += 1) {
+      const wx = winXs[w];
+      ctx.fillStyle = w === 1 ? palette.lanternCore : "rgba(242, 178, 78, " + (0.82 * flicker).toFixed(3) + ")";
+      ctx.fillRect(wx, 340, 26, 44);
+      ctx.strokeStyle = palette.hullDark;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(wx, 340, 26, 44);
       ctx.beginPath();
-      ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI * 2);
+      ctx.moveTo(wx + 13, 340);
+      ctx.lineTo(wx + 13, 384);
+      ctx.moveTo(wx, 362);
+      ctx.lineTo(wx + 26, 362);
+      ctx.stroke();
+    }
+
+    // Glowing hull portholes beneath the main deck
+    const ports = [240, 380, 520, 660, 800, 940];
+    for (let p = 0; p < ports.length; p += 1) {
+      const px = ports[p];
+      const py = 594;
+      const lit = p === 1 || p === 3 || p === 5;
+      ctx.fillStyle = palette.brassDark;
+      ctx.beginPath();
+      ctx.arc(px, py, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (lit) {
+        const aura = ctx.createRadialGradient(px, py, 1, px, py, 34);
+        aura.addColorStop(0, "rgba(255, 204, 112, " + (0.4 * flicker).toFixed(3) + ")");
+        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(px, py, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette.lanternCore;
+      } else {
+        ctx.fillStyle = "#08141c";
+      }
+      ctx.beginPath();
+      ctx.arc(px, py, 7.5, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Algae / moss wash along lower hull
+    ctx.fillStyle = palette.hullMoss;
+    ctx.beginPath();
+    ctx.ellipse(320, 616, 130, 22, 0.04, 0, Math.PI * 2);
+    ctx.ellipse(910, 612, 140, 24, -0.05, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawTatteredSail(ctx, x, y, width, height, sway, palette) {
@@ -166,23 +267,233 @@
     ctx.closePath();
     ctx.fill();
 
-    // Subtle rim highlight along upper edge
     ctx.strokeStyle = palette.sailEdge;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x - width * 0.5, y + 1);
     ctx.lineTo(x + width * 0.5, y + 1);
     ctx.stroke();
+  }
 
-    // Faint stitched vertical seam lines
-    ctx.strokeStyle = "rgba(5, 12, 18, 0.38)";
-    ctx.lineWidth = 1;
-    for (let s = -0.25; s <= 0.25; s += 0.25) {
+  function drawMastsAndSails(ctx, masts, palette, time) {
+    const sailSway = Math.sin(time * 0.7) * 0.8 + Math.cos(time * 0.37) * 0.35;
+
+    for (let i = 0; i < masts.length; i += 1) {
+      const m = masts[i];
+      const grad = ctx.createLinearGradient(m.x - m.width * 0.5, 0, m.x + m.width * 0.5, 0);
+      grad.addColorStop(0, palette.woodDark);
+      grad.addColorStop(0.45, palette.woodTop);
+      grad.addColorStop(1, palette.woodDark);
+
+      ctx.fillStyle = grad;
+      if (m.broken) {
+        ctx.beginPath();
+        ctx.moveTo(m.x - m.width * 0.5, m.bottomY);
+        ctx.lineTo(m.x - m.width * 0.5, m.topY + 12);
+        ctx.lineTo(m.x, m.topY);
+        ctx.lineTo(m.x + m.width * 0.5, m.topY + 18);
+        ctx.lineTo(m.x + m.width * 0.5, m.bottomY);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(m.x - m.width * 0.5, m.topY, m.width, m.bottomY - m.topY);
+      }
+
+      // Iron mast bands
+      ctx.fillStyle = palette.ironDark;
+      for (let by = m.topY + 48; by < m.bottomY - 40; by += 76) {
+        ctx.fillRect(m.x - m.width * 0.5 - 1, by, m.width + 2, 5);
+      }
+    }
+
+    // Torn pirate pennant on mainmast
+    const flagWave = Math.sin(time * 1.45) * 6;
+    ctx.fillStyle = "#18242c";
+    ctx.beginPath();
+    ctx.moveTo(656, 86);
+    ctx.quadraticCurveTo(688, 78 + flagWave * 0.4, 728, 94 + flagWave);
+    ctx.lineTo(708, 100 + flagWave * 0.7);
+    ctx.lineTo(724, 108 + flagWave);
+    ctx.quadraticCurveTo(686, 110 + flagWave * 0.3, 656, 102);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tattered sails + yardarms
+    drawTatteredSail(ctx, 415, 198, 146, 98, sailSway * 0.9, palette);
+    drawTatteredSail(ctx, 650, 148, 186, 112, sailSway, palette);
+    drawTatteredSail(ctx, 891, 212, 128, 72, sailSway * 0.75, palette);
+
+    ctx.strokeStyle = palette.hullTrim;
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    const yards = [
+      [332, 198, 498, 198],
+      [548, 148, 752, 148],
+      [818, 212, 964, 212],
+    ];
+    for (let y = 0; y < yards.length; y += 1) {
+      const yd = yards[y];
       ctx.beginPath();
-      ctx.moveTo(x + width * s, y + 2);
-      ctx.quadraticCurveTo(x + width * s + wave * 0.5, y + height * 0.42, x + width * s + wave * 0.7, y + height * 0.72);
+      ctx.moveTo(yd[0], yd[1]);
+      ctx.lineTo(yd[2], yd[3]);
       ctx.stroke();
     }
+  }
+
+  function drawRopesAndLadders(ctx, ropes, ladders, palette, time) {
+    ctx.save();
+    for (let i = 0; i < ropes.length; i += 1) {
+      const r = ropes[i];
+      const sway = Math.sin(time * 0.8 + i) * (r.sway || 0.4) * 8;
+      const midX = (r.x1 + r.x2) * 0.5 + sway * 0.5;
+      const midY = (r.y1 + r.y2) * 0.5 + r.sag + sway;
+
+      ctx.strokeStyle = palette.ropeBase;
+      ctx.lineWidth = r.thickness;
+      ctx.beginPath();
+      ctx.moveTo(r.x1, r.y1);
+      ctx.quadraticCurveTo(midX, midY, r.x2, r.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = palette.ropeHighlight;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(r.x1, r.y1 - 0.8);
+      ctx.quadraticCurveTo(midX, midY - 0.8, r.x2, r.y2 - 0.8);
+      ctx.stroke();
+    }
+
+    // Rope ladders (ratlines)
+    for (let l = 0; l < ladders.length; l += 1) {
+      const lad = ladders[l];
+      ctx.strokeStyle = palette.ropeBase;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lad.topX - 6, lad.topY);
+      ctx.lineTo(lad.bottomLeftX, lad.bottomY);
+      ctx.moveTo(lad.topX + 6, lad.topY);
+      ctx.lineTo(lad.bottomRightX, lad.bottomY);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.6;
+      for (let r = 1; r < lad.rungs; r += 1) {
+        const t = r / lad.rungs;
+        const lx = (lad.topX - 6) + (lad.bottomLeftX - (lad.topX - 6)) * t;
+        const rx = (lad.topX + 6) + (lad.bottomRightX - (lad.topX + 6)) * t;
+        const ry = lad.topY + (lad.bottomY - lad.topY) * t;
+        ctx.beginPath();
+        ctx.moveTo(lx, ry);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawChain(ctx, chain, palette, time) {
+    const dx = chain.x2 - chain.x1;
+    const dy = chain.y2 - chain.y1;
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(4, Math.floor(dist / chain.linkSize));
+    const sway = Math.sin(time * 0.9 + chain.x1 * 0.01) * (chain.sway || 0.3) * 10;
+    const sag = chain.sag || 0;
+
+    ctx.save();
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const curve = Math.sin(t * Math.PI);
+      const px = chain.x1 + dx * t + curve * sway;
+      const py = chain.y1 + dy * t + curve * sag;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+      ctx.strokeStyle = i % 2 === 0 ? palette.ironLight : palette.ironDark;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, chain.linkSize * 0.55, chain.linkSize * 0.3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawWoodenPlatform(ctx, plat, palette, time) {
+    let offsetY = 0;
+    if (plat.type === "hanging") {
+      offsetY = Math.sin(time * plat.swayFreq) * plat.swayAmp;
+    }
+
+    const x = plat.x;
+    const y = plat.y + offsetY;
+    const w = plat.width;
+    const h = plat.height;
+
+    // Platform underside shadow
+    ctx.fillStyle = "rgba(2, 8, 14, 0.55)";
+    ctx.fillRect(x + 3, y + h, w - 6, 6);
+
+    // Main timber body
+    const woodGrad = ctx.createLinearGradient(x, y, x, y + h);
+    woodGrad.addColorStop(0, palette.woodTop);
+    woodGrad.addColorStop(0.5, palette.woodMid);
+    woodGrad.addColorStop(1, palette.woodDark);
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(x, y, w, h);
+
+    // Individual plank divisions + iron nail studs
+    const plankW = w / plat.plankCount;
+    ctx.strokeStyle = "rgba(10, 8, 6, 0.65)";
+    ctx.lineWidth = 1.5;
+    for (let i = 1; i < plat.plankCount; i += 1) {
+      const px = x + i * plankW;
+      ctx.beginPath();
+      ctx.moveTo(px, y);
+      ctx.lineTo(px, y + h);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = palette.ironDark;
+    for (let i = 0; i < plat.plankCount; i += 1) {
+      const sx = x + i * plankW + 6;
+      ctx.beginPath();
+      ctx.arc(sx, y + 6, 1.8, 0, Math.PI * 2);
+      ctx.arc(sx, y + h - 6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle caustic water-light rim on top edge
+    ctx.strokeStyle = palette.woodHighlight;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + 1);
+    ctx.lineTo(x + w - 1, y + 1);
+    ctx.stroke();
+
+    // Moss / algae patches on weathered deck planks
+    if (plat.moss) {
+      ctx.fillStyle = palette.hullMoss;
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.22, y + h * 0.72, 24, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + w * 0.76, y + h * 0.75, 28, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawStairs(ctx, stair, palette) {
+    ctx.save();
+    for (let i = 0; i < stair.steps; i += 1) {
+      const t = i / (stair.steps - 1);
+      const sx = stair.x1 + (stair.x2 - stair.x1) * t;
+      const sy = stair.y1 + (stair.y2 - stair.y1) * t;
+      ctx.fillStyle = palette.woodTop;
+      ctx.fillRect(sx - 18, sy - 4, 36, 9);
+      ctx.strokeStyle = palette.woodDark;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sx - 18, sy - 4, 36, 9);
+    }
+    ctx.restore();
   }
 
   function drawCarillonBell(ctx, x, y, radius, swing, palette) {
@@ -190,7 +501,6 @@
     ctx.translate(x, y);
     ctx.rotate(swing);
 
-    // Subtle amber metallic halo
     const glow = ctx.createRadialGradient(0, radius * 1.1, 1, 0, radius * 1.1, radius * 3.1);
     glow.addColorStop(0, "rgba(244, 188, 92, 0.36)");
     glow.addColorStop(1, "rgba(244, 188, 92, 0)");
@@ -199,7 +509,6 @@
     ctx.arc(0, radius * 1.1, radius * 3.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bell body
     const bellGrad = ctx.createLinearGradient(-radius, 0, radius, 0);
     bellGrad.addColorStop(0, palette.brassDark);
     bellGrad.addColorStop(0.45, palette.brassLight);
@@ -213,308 +522,201 @@
     ctx.closePath();
     ctx.fill();
 
-    // Clapper bead
     ctx.fillStyle = palette.lanternCore;
     ctx.beginPath();
     ctx.arc(0, radius * 1.88, radius * 0.24, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.restore();
   }
 
-  function drawPorthole(ctx, x, y, r, glowStrength, palette) {
-    // Brass rim
-    ctx.fillStyle = palette.brassDark;
+  function drawShipStructuresAndProps(ctx, layout, palette, time) {
+    // 1. Quarterdeck Helm (Ship's Wheel)
+    ctx.save();
+    ctx.translate(972, 404);
+    ctx.fillStyle = palette.woodDark;
+    ctx.fillRect(-5, 0, 10, 26);
+    ctx.rotate(Math.sin(time * 0.5) * 0.08);
+    ctx.strokeStyle = palette.woodTop;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(x, y, r + 2.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    for (let s = 0; s < 8; s += 1) {
+      const a = (s * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * 26, Math.sin(a) * 26);
+      ctx.stroke();
+    }
+    ctx.fillStyle = palette.brassLight;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Carillon Belfry Archway on the Quarterdeck
+    ctx.save();
+    ctx.strokeStyle = palette.hullTrim;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(1002, 430);
+    ctx.lineTo(1002, 344);
+    ctx.lineTo(1086, 344);
+    ctx.lineTo(1086, 430);
+    ctx.stroke();
+    drawCarillonBell(ctx, 1022, 348, 6.5, Math.sin(time * 0.9) * 0.09, palette);
+    drawCarillonBell(ctx, 1044, 348, 9.5, Math.sin(time * 0.9 + 0.4) * 0.075, palette);
+    drawCarillonBell(ctx, 1066, 348, 6.8, Math.sin(time * 0.9 + 0.8) * 0.09, palette);
+    ctx.restore();
+
+    // 3. Wooden Barrels
+    for (let i = 0; i < layout.barrels.length; i += 1) {
+      const b = layout.barrels[i];
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.tilt);
+      ctx.fillStyle = palette.woodMid;
+      ctx.beginPath();
+      ctx.ellipse(0, -b.h * 0.5, b.w * 0.5, b.h * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = palette.ironDark;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-b.w * 0.46, -b.h * 0.72);
+      ctx.lineTo(b.w * 0.46, -b.h * 0.72);
+      ctx.moveTo(-b.w * 0.46, -b.h * 0.28);
+      ctx.lineTo(b.w * 0.46, -b.h * 0.28);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Wooden Crates (including crate on the hanging platform)
+    const hangingOffset = Math.sin(time * 0.9) * 6;
+    for (let i = 0; i < layout.crates.length; i += 1) {
+      const c = layout.crates[i];
+      const cy = c.y < 400 ? c.y + hangingOffset : c.y;
+      ctx.fillStyle = palette.woodMid;
+      ctx.fillRect(c.x, cy, c.w, c.h);
+      ctx.strokeStyle = palette.woodDark;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(c.x, cy, c.w, c.h);
+      ctx.beginPath();
+      ctx.moveTo(c.x, cy);
+      ctx.lineTo(c.x + c.w, cy + c.h);
+      ctx.stroke();
+    }
+
+    // 5. Sunken Treasure Chest on the main deck
+    ctx.save();
+    ctx.translate(612, 556);
+    const chestGlow = ctx.createRadialGradient(0, -18, 2, 0, -18, 36);
+    chestGlow.addColorStop(0, "rgba(248, 198, 92, 0.35)");
+    chestGlow.addColorStop(1, "rgba(248, 198, 92, 0)");
+    ctx.fillStyle = chestGlow;
+    ctx.beginPath();
+    ctx.arc(0, -18, 36, 0, Math.PI * 2);
     ctx.fill();
 
-    if (glowStrength > 0.05) {
-      const aura = ctx.createRadialGradient(x, y, 1, x, y, r * 4.2);
-      aura.addColorStop(0, "rgba(255, 204, 112, " + (0.45 * glowStrength).toFixed(3) + ")");
-      aura.addColorStop(0.4, "rgba(235, 148, 52, " + (0.16 * glowStrength).toFixed(3) + ")");
-      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = aura;
+    ctx.fillStyle = palette.woodMid;
+    ctx.fillRect(-22, -22, 44, 22);
+    ctx.fillStyle = palette.brassDark;
+    ctx.fillRect(-22, -22, 44, 4);
+    ctx.fillRect(-16, -22, 4, 22);
+    ctx.fillRect(12, -22, 4, 22);
+    // Slightly ajar lid
+    ctx.save();
+    ctx.translate(-22, -22);
+    ctx.rotate(-0.18);
+    ctx.fillStyle = palette.woodTop;
+    ctx.beginPath();
+    ctx.arc(22, 0, 22, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // 6. Resting Iron Anchor on seabed near bow
+    ctx.save();
+    ctx.translate(68, 620);
+    ctx.rotate(-0.42);
+    ctx.strokeStyle = palette.ironLight;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(0, 14);
+    ctx.moveTo(-13, -14);
+    ctx.lineTo(13, -14);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 4, 16, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Swaying Brass Lanterns
+    const flicker = 0.84 + Math.sin(time * 2.4) * 0.1 + Math.sin(time * 5.7) * 0.05;
+    for (let i = 0; i < layout.lanterns.length; i += 1) {
+      const lan = layout.lanterns[i];
+      ctx.save();
+      ctx.translate(lan.x, lan.y);
+      ctx.rotate(Math.sin(time * 1.15 + lan.phase) * 0.09);
+
+      ctx.strokeStyle = palette.ironDark;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, r * 4.2, 0, Math.PI * 2);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, lan.length);
+      ctx.stroke();
+
+      const lGlow = ctx.createRadialGradient(0, lan.length + 6, 1, 0, lan.length + 6, 48);
+      lGlow.addColorStop(0, "rgba(255, 224, 150, " + (0.65 * flicker).toFixed(3) + ")");
+      lGlow.addColorStop(0.45, "rgba(242, 166, 68, " + (0.22 * flicker).toFixed(3) + ")");
+      lGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = lGlow;
+      ctx.beginPath();
+      ctx.arc(0, lan.length + 6, 48, 0, Math.PI * 2);
       ctx.fill();
 
-      const inner = ctx.createRadialGradient(x, y, 1, x, y, r);
-      inner.addColorStop(0, palette.lanternCore);
-      inner.addColorStop(1, "#a8641e");
-      ctx.fillStyle = inner;
-    } else {
-      ctx.fillStyle = "#08141c";
-    }
-
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawSunkenGalleon(ctx, palette, time) {
-    const sailSway = Math.sin(time * 0.7) * 0.8 + Math.cos(time * 0.37) * 0.35;
-    const lanternFlicker = 0.82 + Math.sin(time * 2.4) * 0.1 + Math.sin(time * 5.7) * 0.06;
-
-    // Anchor resting on seabed off the bow
-    ctx.save();
-    ctx.strokeStyle = "rgba(38, 48, 52, 0.72)";
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.moveTo(392, 474);
-    ctx.bezierCurveTo(360, 520, 355, 578, 305, 616);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.translate(302, 618);
-    ctx.rotate(-0.48);
-    ctx.strokeStyle = "#2b3234";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(0, -18);
-    ctx.lineTo(0, 12);
-    ctx.moveTo(-10, -10);
-    ctx.lineTo(10, -10);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 4, 13, 0.18 * Math.PI, 0.82 * Math.PI);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(640, 492);
-    ctx.rotate(-0.088); // Dramatic settled shipwreck list
-
-    // Rigging shrouds & stays
-    ctx.strokeStyle = palette.rigging;
-    ctx.lineWidth = 1.4;
-    const lines = [
-      [-145, -210, -215, -35],
-      [-145, -210, -90, -28],
-      [-145, -210, -350, -98],
-      [-5, -285, -105, -28],
-      [-5, -285, 85, -32],
-      [-5, -285, -145, -210],
-      [135, -198, 65, -32],
-      [135, -198, 225, -80],
-      [135, -198, -5, -285],
-    ];
-    for (let i = 0; i < lines.length; i += 1) {
-      const l = lines[i];
+      ctx.fillStyle = palette.brassDark;
+      ctx.fillRect(-lan.radius * 0.8, lan.length, lan.radius * 1.6, 4);
+      ctx.fillStyle = palette.lanternCore;
       ctx.beginPath();
-      ctx.moveTo(l[0], l[1]);
-      ctx.lineTo(l[2], l[3]);
-      ctx.stroke();
+      ctx.arc(0, lan.length + 7, lan.radius * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
-    // Bowsprit jutting forward-left
-    ctx.strokeStyle = palette.hullTrim;
-    ctx.lineWidth = 8;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-228, -32);
-    ctx.lineTo(-378, -110);
-    ctx.stroke();
+    // 8. Underwater Coral Fans
+    for (let i = 0; i < layout.corals.length; i += 1) {
+      const cor = layout.corals[i];
+      const color = cor.tone === "pink"
+        ? palette.coralPink
+        : cor.tone === "amber"
+          ? palette.coralAmber
+          : palette.coralTeal;
 
-    // Three masts (fore, main, fractured mizzen)
-    ctx.fillStyle = palette.hullMid;
-    // Foremast
-    ctx.fillRect(-151, -225, 12, 225);
-    // Mainmast
-    ctx.fillRect(-13, -305, 15, 305);
-    // Mizzenmast (broken near top)
-    ctx.beginPath();
-    ctx.moveTo(129, 0);
-    ctx.lineTo(129, -206);
-    ctx.lineTo(136, -198);
-    ctx.lineTo(141, -214);
-    ctx.lineTo(141, 0);
-    ctx.closePath();
-    ctx.fill();
+      ctx.save();
+      ctx.translate(cor.x, cor.y);
+      ctx.scale(cor.scale, cor.scale);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
 
-    // Crow's nest on mainmast
-    ctx.fillStyle = palette.hullLight;
-    ctx.fillRect(-25, -238, 39, 10);
-    ctx.fillStyle = palette.hullDark;
-    ctx.fillRect(-22, -228, 33, 6);
-
-    // Torn pirate pennant fluttering from mainmast peak
-    const flagWave = Math.sin(time * 1.45) * 6;
-    ctx.fillStyle = "#18242c";
-    ctx.beginPath();
-    ctx.moveTo(-4, -303);
-    ctx.quadraticCurveTo(22, -310 + flagWave * 0.4, 54, -296 + flagWave);
-    ctx.lineTo(38, -291 + flagWave * 0.7);
-    ctx.lineTo(52, -284 + flagWave);
-    ctx.quadraticCurveTo(18, -282 + flagWave * 0.3, -4, -288);
-    ctx.closePath();
-    ctx.fill();
-
-    // Tattered sails on fore, main, and mizzen masts
-    drawTatteredSail(ctx, -145, -182, 106, 72, sailSway * 0.9, palette);
-    drawTatteredSail(ctx, -5, -220, 148, 86, sailSway, palette);
-    drawTatteredSail(ctx, -5, -118, 122, 68, sailSway * 0.8, palette);
-    drawTatteredSail(ctx, 135, -166, 84, 58, sailSway * 0.75, palette);
-
-    // Yardarms
-    ctx.strokeStyle = palette.hullTrim;
-    ctx.lineWidth = 4.5;
-    const yards = [
-      [-202, -182, -88, -182],
-      [-84, -220, 74, -220],
-      [-70, -118, 60, -118],
-      [90, -166, 180, -166],
-    ];
-    for (let i = 0; i < yards.length; i += 1) {
-      const y = yards[i];
-      ctx.beginPath();
-      ctx.moveTo(y[0], y[1]);
-      ctx.lineTo(y[2], y[3]);
-      ctx.stroke();
+      for (let b = 0; b < cor.branches; b += 1) {
+        const angle = -Math.PI * 0.5 + (b - (cor.branches - 1) * 0.5) * 0.42;
+        const sway = Math.sin(time * 1.1 + i + b) * 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(
+          Math.cos(angle) * 14,
+          Math.sin(angle) * 16,
+          Math.cos(angle) * 26 + sway,
+          Math.sin(angle) * 28
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-
-    // Carillon bell belfry perched on the quarterdeck crossbeam
-    ctx.strokeStyle = palette.hullTrim;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(156, -78);
-    ctx.lineTo(156, -124);
-    ctx.lineTo(222, -124);
-    ctx.lineTo(222, -78);
-    ctx.stroke();
-    drawCarillonBell(ctx, 173, -121, 5.5, Math.sin(time * 0.85) * 0.09, palette);
-    drawCarillonBell(ctx, 189, -121, 8.2, Math.sin(time * 0.85 + 0.4) * 0.075, palette);
-    drawCarillonBell(ctx, 205, -121, 5.8, Math.sin(time * 0.85 + 0.8) * 0.09, palette);
-
-    // Main galleon hull silhouette
-    const hullGrad = ctx.createLinearGradient(0, -108, 0, 128);
-    hullGrad.addColorStop(0, palette.hullLight);
-    hullGrad.addColorStop(0.42, palette.hullMid);
-    hullGrad.addColorStop(1, palette.hullDark);
-
-    ctx.fillStyle = hullGrad;
-    ctx.beginPath();
-    // Forecastle bow curve (left)
-    ctx.moveTo(-258, -56);
-    ctx.quadraticCurveTo(-244, -22, -214, -18);
-    // Waist deck
-    ctx.lineTo(72, -16);
-    // Rising quarterdeck / stern castle (right)
-    ctx.lineTo(94, -54);
-    ctx.lineTo(154, -58);
-    ctx.lineTo(166, -84);
-    ctx.lineTo(252, -96);
-    // Ornate stern transom descending into keel
-    ctx.quadraticCurveTo(272, -40, 246, 26);
-    ctx.quadraticCurveTo(212, 92, 132, 118);
-    ctx.lineTo(-148, 122);
-    ctx.quadraticCurveTo(-222, 86, -242, 14);
-    ctx.quadraticCurveTo(-258, -22, -258, -56);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle timber deck strakes / plank grooves
-    ctx.strokeStyle = "rgba(8, 10, 12, 0.55)";
-    ctx.lineWidth = 2;
-    const plankOffsets = [10, 32, 54, 76, 98];
-    for (let i = 0; i < plankOffsets.length; i += 1) {
-      const py = plankOffsets[i];
-      ctx.beginPath();
-      ctx.moveTo(-226 + i * 10, py - 8);
-      ctx.quadraticCurveTo(10, py + 8, 242 - i * 12, py - 10);
-      ctx.stroke();
-    }
-
-    // Raised rail trim
-    ctx.strokeStyle = palette.hullTrim;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-256, -54);
-    ctx.quadraticCurveTo(-242, -20, -214, -16);
-    ctx.lineTo(72, -14);
-    ctx.lineTo(94, -52);
-    ctx.lineTo(154, -56);
-    ctx.lineTo(166, -82);
-    ctx.lineTo(250, -94);
-    ctx.stroke();
-
-    // Subtle algae / moss wash along lower bow & stern
-    ctx.fillStyle = palette.hullMoss;
-    ctx.beginPath();
-    ctx.ellipse(-122, 68, 88, 26, 0.1, 0, Math.PI * 2);
-    ctx.ellipse(122, 64, 78, 22, -0.08, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Deck rail balusters
-    ctx.fillStyle = palette.hullTrim;
-    for (let rx = -196; rx <= 56; rx += 22) {
-      ctx.fillRect(rx, -26, 3, 12);
-    }
-
-    // Glowing portholes along the hull
-    const ports = [
-      { x: -168, y: 18, glow: 0.2 },
-      { x: -116, y: 21, glow: 0.9 * lanternFlicker },
-      { x: -64, y: 22, glow: 0.0 },
-      { x: -12, y: 23, glow: 1.0 * lanternFlicker },
-      { x: 40, y: 22, glow: 0.72 * lanternFlicker },
-      { x: 92, y: 20, glow: 0.0 },
-      { x: 144, y: 16, glow: 0.85 * lanternFlicker },
-    ];
-    for (let i = 0; i < ports.length; i += 1) {
-      const p = ports[i];
-      drawPorthole(ctx, p.x, p.y, 7.5, p.glow, palette);
-    }
-
-    // Ornate stern gallery glowing windows
-    ctx.save();
-    const galleryGlow = ctx.createRadialGradient(212, -38, 6, 212, -38, 72);
-    galleryGlow.addColorStop(0, "rgba(255, 200, 108, " + (0.42 * lanternFlicker).toFixed(3) + ")");
-    galleryGlow.addColorStop(1, "rgba(255, 165, 65, 0)");
-    ctx.fillStyle = galleryGlow;
-    ctx.beginPath();
-    ctx.arc(212, -38, 72, 0, Math.PI * 2);
-    ctx.fill();
-
-    const windows = [184, 206, 228];
-    for (let w = 0; w < windows.length; w += 1) {
-      const wx = windows[w];
-      ctx.fillStyle = w === 1 ? palette.lanternCore : "rgba(242, 178, 78, " + (0.85 * lanternFlicker).toFixed(3) + ")";
-      ctx.fillRect(wx, -52, 14, 24);
-      ctx.strokeStyle = palette.hullDark;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(wx, -52, 14, 24);
-    }
-    ctx.restore();
-
-    // Hanging stern lantern
-    ctx.save();
-    ctx.translate(258, -96);
-    ctx.rotate(Math.sin(time * 1.1) * 0.08);
-    ctx.strokeStyle = palette.brassDark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 14);
-    ctx.stroke();
-
-    const lGlow = ctx.createRadialGradient(0, 22, 1, 0, 22, 46);
-    lGlow.addColorStop(0, "rgba(255, 224, 150, " + (0.65 * lanternFlicker).toFixed(3) + ")");
-    lGlow.addColorStop(0.45, "rgba(242, 166, 68, " + (0.24 * lanternFlicker).toFixed(3) + ")");
-    lGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = lGlow;
-    ctx.beginPath();
-    ctx.arc(0, 22, 46, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = palette.lanternCore;
-    ctx.beginPath();
-    ctx.arc(0, 22, 5.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.restore();
   }
 
   function drawKelp(ctx, kelpList, layer, palette, time) {
@@ -548,7 +750,6 @@
       }
       ctx.stroke();
 
-      // Faint bioluminescent rim highlight on front fronds
       if (layer === "front") {
         ctx.strokeStyle = palette.kelpHighlight;
         ctx.lineWidth = 1.5;
@@ -576,7 +777,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Tiny specular highlight dot
       ctx.fillStyle = "rgba(232, 250, 255, " + Math.min(0.85, b.alpha * 1.4).toFixed(3) + ")";
       ctx.beginPath();
       ctx.arc(bx - b.radius * 0.32, by - b.radius * 0.32, Math.max(0.5, b.radius * 0.25), 0, Math.PI * 2);
@@ -621,9 +821,10 @@
   function render(ctx, viewW, viewH, state, config) {
     const palette = config.palette;
     const world = config.world;
+    const layout = GC.Level.DECK_LAYOUT;
     const time = state.elapsed;
 
-    // 1. Viewport-space abyssal background & god-rays
+    // 1. Viewport-space abyssal background & caustic god-rays
     drawOceanBackdrop(ctx, viewW, viewH, palette, time);
     drawLightRays(ctx, viewW, viewH, state.rays, time);
 
@@ -637,10 +838,28 @@
     ctx.scale(scale, scale);
 
     drawReefLayers(ctx, palette);
-    drawSeabedBack(ctx, palette);
     drawKelp(ctx, state.kelp, "back", palette, time);
-    drawSunkenGalleon(ctx, palette, time);
-    drawSeabedFront(ctx, palette);
+
+    // Sunken galleon deck environment
+    drawHullBackdrop(ctx, palette, time);
+    drawMastsAndSails(ctx, layout.masts, palette, time);
+    drawRopesAndLadders(ctx, layout.ropes, layout.ropeLadders, palette, time);
+
+    for (let i = 0; i < layout.chains.length; i += 1) {
+      drawChain(ctx, layout.chains[i], palette, time);
+    }
+
+    for (let i = 0; i < layout.stairs.length; i += 1) {
+      drawStairs(ctx, layout.stairs[i], palette);
+    }
+
+    for (let i = 0; i < layout.platforms.length; i += 1) {
+      drawWoodenPlatform(ctx, layout.platforms[i], palette, time);
+    }
+
+    drawShipStructuresAndProps(ctx, layout, palette, time);
+    drawSeabedFloor(ctx, palette);
+
     drawPlankton(ctx, state.plankton, palette, time);
     drawBubbles(ctx, state.bubbles, time);
     drawKelp(ctx, state.kelp, "front", palette, time);

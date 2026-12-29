@@ -939,6 +939,28 @@
     drawBubbles(ctx, state.bubbles, time);
     drawKelp(ctx, state.kelp, "front", palette, time);
 
+    if (state.gameOver) {
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 2, 4, 0.72)";
+      ctx.fillRect(0, 0, world.width, world.height);
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 44px Georgia, serif";
+      ctx.fillStyle = "#ff6e5e";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+      ctx.shadowBlur = 12;
+      ctx.fillText("GAME OVER", world.centerX, world.centerY - 22);
+
+      ctx.font = "18px Georgia, serif";
+      ctx.fillStyle = "#efd49d";
+      ctx.fillText(state.gameOverReason || "Crushed by Shifting Ballast", world.centerX, world.centerY + 18);
+
+      ctx.font = "bold 14px Georgia, serif";
+      ctx.fillStyle = "#68e2db";
+      ctx.fillText("Press R, ENTER, SPACE or Click to Restart", world.centerX, world.centerY + 62);
+      ctx.restore();
+    }
+
     ctx.restore();
 
     // 3. Viewport-space framing & atmospheric vignette

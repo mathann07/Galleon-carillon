@@ -173,12 +173,35 @@
       osc.stop(now + 0.7);
     }
 
+    function playGameOver() {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.7);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+      osc.connect(env);
+      env.connect(underwaterFilter);
+      osc.start(now);
+      osc.stop(now + 0.9);
+    }
+
     return {
       unlock: unlock,
       playBellTone: playBellTone,
       playGateOpen: playGateOpen,
       playGateClose: playGateClose,
       playGravityShift: playGravityShift,
+      playGameOver: playGameOver,
     };
   }
 

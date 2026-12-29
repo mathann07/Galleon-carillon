@@ -149,6 +149,32 @@
     });
   }
 
+  function triggerGravityImpulse(system, gravityDir) {
+    if (!gravityDir) return;
+    for (let i = 0; i < system.cannons.length; i += 1) {
+      const c = system.cannons[i];
+      // Forceful lurch in the new gravity direction when gravity shifts
+      c.vx += gravityDir.x * 165;
+      c.vy += gravityDir.y * 165;
+      c.grounded = false;
+      c.dangerous = true;
+    }
+  }
+
+  function checkPlayerHazard(system, player) {
+    if (!player) return false;
+    const dangerSpeed = 72;
+    for (let i = 0; i < system.cannons.length; i += 1) {
+      const c = system.cannons[i];
+      const speed = Math.hypot(c.vx, c.vy);
+      c.dangerous = speed >= dangerSpeed;
+      if (c.dangerous && aabbOverlap(player, c)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function updateBallastSystem(system, layout, mechanisms, config, audio, dt, elapsed, gravityDir) {
     const world = config.world;
     const floorY = config.player.seabedFloorY;
@@ -378,6 +404,17 @@
     const cx = cannon.x + cannon.width * 0.5;
     const cy = cannon.y + cannon.height * 0.5;
 
+    // Danger glow aura when cannon ballast is moving fast or falling
+    if (cannon.dangerous) {
+      const dangerAura = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+      dangerAura.addColorStop(0, "rgba(255, 86, 72, 0.55)");
+      dangerAura.addColorStop(1, "rgba(255, 86, 72, 0)");
+      ctx.fillStyle = dangerAura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(cannon.facing, 1);
@@ -493,6 +530,8 @@
 
   GC.Ballast = {
     createBallastSystem: createBallastSystem,
+    triggerGravityImpulse: triggerGravityImpulse,
+    checkPlayerHazard: checkPlayerHazard,
     updateBallastSystem: updateBallastSystem,
     drawBallastSystem: drawBallastSystem,
   };

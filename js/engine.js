@@ -16,13 +16,30 @@
     state.ballast = GC.Ballast.createBallastSystem();
     state.chords = GC.Chords.createChordSystem();
     state.gravity = GC.Gravity.createGravitySystem();
+    state.gameOver = false;
+    state.gameOverReason = "";
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
 
+    function resetGame() {
+      state.player = GC.Player.createPlayer(config);
+      state.bells = GC.Bells.createBells();
+      state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
+      state.ballast = GC.Ballast.createBallastSystem();
+      state.chords = GC.Chords.createChordSystem();
+      state.gravity = GC.Gravity.createGravitySystem();
+      state.gameOver = false;
+      state.gameOverReason = "";
+    }
+
     function handleBellStruck(bell) {
+      if (state.gameOver) return;
       GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
       GC.Chords.handleBellStrike(state.chords, bell, state.mechanisms, audio);
-      GC.Gravity.registerAction(state.gravity, audio);
+      const shifted = GC.Gravity.registerAction(state.gravity, audio);
+      if (shifted) {
+        GC.Ballast.triggerGravityImpulse(state.ballast, GC.Gravity.getDirection(state.gravity));
+      }
     }
 
     const world = config.world;
@@ -115,6 +132,10 @@
 
     function handlePointerDown(e) {
       audio.unlock();
+      if (state.gameOver) {
+        resetGame();
+        return;
+      }
       const worldPos = screenToWorld(e.clientX, e.clientY);
       hoverWorldPos = worldPos;
       GC.Bells.strikeBellAtPoint(
@@ -129,9 +150,18 @@
 
     function handleFirstKeyDown(e) {
       audio.unlock();
+      if (state.gameOver) {
+        if (e && (e.code === "KeyR" || e.code === "Enter" || e.code === "Space")) {
+          resetGame();
+        }
+        return;
+      }
       if (e && e.code === "KeyR" && !e.repeat) {
         GC.Chords.closeAllGates(state.chords, audio);
-        GC.Gravity.registerAction(state.gravity, audio);
+        const shifted = GC.Gravity.registerAction(state.gravity, audio);
+        if (shifted) {
+          GC.Ballast.triggerGravityImpulse(state.ballast, GC.Gravity.getDirection(state.gravity));
+        }
       }
     }
 
@@ -151,41 +181,51 @@
 
       const gravityDir = GC.Gravity.getDirection(state.gravity);
       GC.Entities.updateState(state, dt, gravityDir);
-      const gateColliders = GC.Chords.getLockedGateColliders(state.chords);
-      GC.Player.updatePlayer(
-        state.player,
-        input,
-        GC.Level.DECK_LAYOUT,
-        config,
-        dt,
-        state.elapsed,
-        state.ballast.cannons,
-        gateColliders,
-        gravityDir
-      );
-      GC.Ballast.updateBallastSystem(
-        state.ballast,
-        GC.Level.DECK_LAYOUT,
-        state.mechanisms,
-        config,
-        audio,
-        dt,
-        state.elapsed,
-        gravityDir
-      );
-      const hoveredBell = GC.Bells.updateBells(
-        state.bells,
-        state.player,
-        input,
-        audio,
-        dt,
-        hoverWorldPos,
-        handleBellStruck
-      );
-      GC.Mechanisms.updateMechanisms(state.mechanisms, dt);
-      GC.Chords.updateChordSystem(state.chords, dt);
-      GC.Gravity.updateGravitySystem(state.gravity, dt);
-      canvas.style.cursor = hoveredBell ? "pointer" : "default";
+
+      if (!state.gameOver) {
+        const gateColliders = GC.Chords.getLockedGateColliders(state.chords);
+        GC.Player.updatePlayer(
+          state.player,
+          input,
+          GC.Level.DECK_LAYOUT,
+          config,
+          dt,
+          state.elapsed,
+          state.ballast.cannons,
+          gateColliders,
+          gravityDir
+        );
+        GC.Ballast.updateBallastSystem(
+          state.ballast,
+          GC.Level.DECK_LAYOUT,
+          state.mechanisms,
+          config,
+          audio,
+          dt,
+          state.elapsed,
+          gravityDir
+        );
+        if (GC.Ballast.checkPlayerHazard(state.ballast, state.player)) {
+          state.gameOver = true;
+          state.gameOverReason = "Crushed by Shifting Cannon Ballast";
+          if (audio.playGameOver) audio.playGameOver();
+        }
+        const hoveredBell = GC.Bells.updateBells(
+          state.bells,
+          state.player,
+          input,
+          audio,
+          dt,
+          hoverWorldPos,
+          handleBellStruck
+        );
+        GC.Mechanisms.updateMechanisms(state.mechanisms, dt);
+        GC.Chords.updateChordSystem(state.chords, dt);
+        GC.Gravity.updateGravitySystem(state.gravity, dt);
+        canvas.style.cursor = hoveredBell ? "pointer" : "default";
+      } else {
+        canvas.style.cursor = "pointer";
+      }
 
       GC.Scene.render(ctx, viewport, state, config);
 

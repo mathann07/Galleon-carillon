@@ -912,6 +912,10 @@
     drawShipStructuresAndProps(ctx, layout, palette, time);
     drawSeabedFloor(ctx, palette);
 
+    if (state.player && GC.Player) {
+      GC.Player.drawPlayer(ctx, state.player, config);
+    }
+
     drawPlankton(ctx, state.plankton, palette, time);
     drawBubbles(ctx, state.bubbles, time);
     drawKelp(ctx, state.kelp, "front", palette, time);

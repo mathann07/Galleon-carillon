@@ -10,8 +10,10 @@ Galleon carillon/
 ├── css/
 │   └── styles.css      # Full-viewport layout and title overlay styling
 └── js/
-    ├── config.js       # World dimensions, palette, and ambient entity counts
+    ├── config.js       # World dimensions, palette, player & display settings
     ├── level.js        # Sunken galleon deck platforms, structures, ropes, chains, and props
+    ├── input.js        # Keyboard controls (Arrow keys & WASD)
+    ├── player.js       # Player diver character, animations, and AABB collision detection
     ├── entities.js     # Ambient bubbles, plankton, light rays, and kelp state
     ├── scene.js        # Procedural 2D underwater galleon deck renderer
     ├── engine.js       # HiDPI resize handler and requestAnimationFrame loop

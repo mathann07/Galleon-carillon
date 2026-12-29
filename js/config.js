@@ -20,6 +20,17 @@
     timing: {
       maxDeltaSeconds: 0.05,
     },
+    player: {
+      spawnX: 520,
+      spawnY: 508,
+      width: 28,
+      height: 48,
+      maxSpeedX: 240,
+      maxSpeedY: 210,
+      acceleration: 14,
+      drag: 9,
+      seabedFloorY: 632,
+    },
     counts: {
       ambientBubbles: 42,
       hullBubbles: 24,

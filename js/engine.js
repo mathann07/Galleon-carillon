@@ -10,6 +10,9 @@
     }
 
     const state = GC.Entities.createInitialState(config);
+    state.player = GC.Player.createPlayer(config);
+    const input = GC.Input.createInput();
+
     const world = config.world;
     const display = config.display;
 
@@ -103,6 +106,7 @@
       lastTimestamp = timestamp;
 
       GC.Entities.updateState(state, dt);
+      GC.Player.updatePlayer(state.player, input, GC.Level.DECK_LAYOUT, config, dt, state.elapsed);
       GC.Scene.render(ctx, viewport, state, config);
 
       rafId = global.requestAnimationFrame(tick);
@@ -110,6 +114,7 @@
 
     function start() {
       updateViewportMetrics();
+      input.attach();
       global.addEventListener("resize", updateViewportMetrics);
       document.addEventListener("visibilitychange", handleVisibilityChange);
 
@@ -129,6 +134,7 @@
         global.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      input.detach();
       global.removeEventListener("resize", updateViewportMetrics);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (resizeObserver) {

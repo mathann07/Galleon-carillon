@@ -4,31 +4,96 @@
   const GC = (global.GalleonCarillon = global.GalleonCarillon || {});
 
   function createEngine(canvas, config) {
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) {
       throw new Error("2D canvas context is not available.");
     }
 
     const state = GC.Entities.createInitialState(config);
-    let viewWidth = window.innerWidth;
-    let viewHeight = window.innerHeight;
+    const world = config.world;
+    const display = config.display;
+
+    const viewport = {
+      viewWidth: Math.max(display.minWidth, window.innerWidth),
+      viewHeight: Math.max(display.minHeight, window.innerHeight),
+      dpr: 1,
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      gameplayWidth: world.width,
+      gameplayHeight: world.height,
+    };
+
     let lastTimestamp = 0;
     let rafId = null;
+    let resizeObserver = null;
 
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewWidth = window.innerWidth;
-      viewHeight = window.innerHeight;
+    function updateViewportMetrics() {
+      const container = canvas.parentElement;
+      const rect = container
+        ? container.getBoundingClientRect()
+        : { width: window.innerWidth, height: window.innerHeight };
 
-      canvas.width = Math.round(viewWidth * dpr);
-      canvas.height = Math.round(viewHeight * dpr);
-      canvas.style.width = viewWidth + "px";
-      canvas.style.height = viewHeight + "px";
+      const viewW = Math.max(display.minWidth, Math.floor(rect.width || window.innerWidth));
+      const viewH = Math.max(display.minHeight, Math.floor(rect.height || window.innerHeight));
+      const dpr = Math.min(window.devicePixelRatio || 1, display.maxDpr);
+
+      const scale = Math.min(viewW / world.width, viewH / world.height);
+      const offsetX = (viewW - world.width * scale) * 0.5;
+      const offsetY = (viewH - world.height * scale) * 0.5;
+
+      viewport.viewWidth = viewW;
+      viewport.viewHeight = viewH;
+      viewport.dpr = dpr;
+      viewport.scale = scale;
+      viewport.offsetX = offsetX;
+      viewport.offsetY = offsetY;
+
+      const targetW = Math.max(1, Math.round(viewW * dpr));
+      const targetH = Math.max(1, Math.round(viewH * dpr));
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      canvas.style.width = viewW + "px";
+      canvas.style.height = viewH + "px";
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      return {
+        x: (localX - viewport.offsetX) / viewport.scale,
+        y: (localY - viewport.offsetY) / viewport.scale,
+      };
+    }
+
+    function worldToScreen(worldX, worldY) {
+      return {
+        x: viewport.offsetX + worldX * viewport.scale,
+        y: viewport.offsetY + worldY * viewport.scale,
+      };
+    }
+
+    function handleVisibilityChange() {
+      if (!document.hidden) {
+        lastTimestamp = 0;
+      }
     }
 
     function tick(timestamp) {
+      if (document.hidden) {
+        rafId = global.requestAnimationFrame(tick);
+        return;
+      }
+
       if (lastTimestamp === 0) {
         lastTimestamp = timestamp;
       }
@@ -38,14 +103,21 @@
       lastTimestamp = timestamp;
 
       GC.Entities.updateState(state, dt);
-      GC.Scene.render(ctx, viewWidth, viewHeight, state, config);
+      GC.Scene.render(ctx, viewport, state, config);
 
       rafId = global.requestAnimationFrame(tick);
     }
 
     function start() {
-      resize();
-      global.addEventListener("resize", resize);
+      updateViewportMetrics();
+      global.addEventListener("resize", updateViewportMetrics);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+
+      if (typeof global.ResizeObserver === "function" && canvas.parentElement) {
+        resizeObserver = new global.ResizeObserver(updateViewportMetrics);
+        resizeObserver.observe(canvas.parentElement);
+      }
+
       if (rafId === null) {
         lastTimestamp = 0;
         rafId = global.requestAnimationFrame(tick);
@@ -57,13 +129,21 @@
         global.cancelAnimationFrame(rafId);
         rafId = null;
       }
-      global.removeEventListener("resize", resize);
+      global.removeEventListener("resize", updateViewportMetrics);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
     }
 
     return {
       start: start,
       stop: stop,
-      resize: resize,
+      resize: updateViewportMetrics,
+      screenToWorld: screenToWorld,
+      worldToScreen: worldToScreen,
+      viewport: viewport,
       state: state,
     };
   }

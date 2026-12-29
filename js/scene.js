@@ -3,13 +3,45 @@
 
   const GC = (global.GalleonCarillon = global.GalleonCarillon || {});
 
-  function drawOceanBackdrop(ctx, viewW, viewH, palette, time) {
+  const gradientCache = {
+    viewW: 0,
+    viewH: 0,
+    oceanBg: null,
+    vignette: null,
+  };
+
+  function ensureViewportGradients(ctx, viewW, viewH, palette) {
+    if (gradientCache.viewW === viewW && gradientCache.viewH === viewH && gradientCache.oceanBg) {
+      return;
+    }
+
     const bg = ctx.createLinearGradient(0, 0, 0, viewH);
     bg.addColorStop(0, palette.abyssTop);
     bg.addColorStop(0.28, palette.abyssUpperMid);
     bg.addColorStop(0.68, palette.abyssLowerMid);
     bg.addColorStop(1, palette.abyssBottom);
-    ctx.fillStyle = bg;
+
+    const outerRadius = Math.hypot(viewW, viewH) * 0.6;
+    const vignette = ctx.createRadialGradient(
+      viewW * 0.5,
+      viewH * 0.46,
+      outerRadius * 0.28,
+      viewW * 0.5,
+      viewH * 0.5,
+      outerRadius
+    );
+    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vignette.addColorStop(1, "rgba(1, 5, 10, 0.72)");
+
+    gradientCache.viewW = viewW;
+    gradientCache.viewH = viewH;
+    gradientCache.oceanBg = bg;
+    gradientCache.vignette = vignette;
+  }
+
+  function drawOceanBackdrop(ctx, viewW, viewH, palette, time) {
+    ensureViewportGradients(ctx, viewW, viewH, palette);
+    ctx.fillStyle = gradientCache.oceanBg;
     ctx.fillRect(0, 0, viewW, viewH);
 
     // Filtered surface moonlight halo
@@ -803,39 +835,59 @@
   }
 
   function drawVignette(ctx, viewW, viewH) {
-    const outerRadius = Math.hypot(viewW, viewH) * 0.6;
-    const vignette = ctx.createRadialGradient(
-      viewW * 0.5,
-      viewH * 0.46,
-      outerRadius * 0.28,
-      viewW * 0.5,
-      viewH * 0.5,
-      outerRadius
-    );
-    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
-    vignette.addColorStop(1, "rgba(1, 5, 10, 0.72)");
-    ctx.fillStyle = vignette;
+    ctx.fillStyle = gradientCache.vignette;
     ctx.fillRect(0, 0, viewW, viewH);
   }
 
-  function render(ctx, viewW, viewH, state, config) {
+  function drawGameplayAreaFrame(ctx, viewport, world, display) {
+    const { viewWidth, viewHeight, offsetX, offsetY, scale } = viewport;
+    const stageW = world.width * scale;
+    const stageH = world.height * scale;
+
+    // Subtle letterbox/pillarbox dim outside the fixed 1280x720 gameplay area
+    if (offsetX > 0.5 || offsetY > 0.5) {
+      ctx.fillStyle = "rgba(1, 5, 10, " + display.outsideDimAlpha + ")";
+      if (offsetY > 0.5) {
+        ctx.fillRect(0, 0, viewWidth, offsetY);
+        ctx.fillRect(0, offsetY + stageH, viewWidth, viewHeight - (offsetY + stageH));
+      }
+      if (offsetX > 0.5) {
+        ctx.fillRect(0, offsetY, offsetX, stageH);
+        ctx.fillRect(offsetX + stageW, offsetY, viewWidth - (offsetX + stageW), stageH);
+      }
+    }
+
+    // Crisp hairline border delineating the fixed gameplay area
+    ctx.strokeStyle = display.gameplayBorderColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(
+      Math.round(offsetX) + 0.5,
+      Math.round(offsetY) + 0.5,
+      Math.round(stageW) - 1,
+      Math.round(stageH) - 1
+    );
+  }
+
+  function render(ctx, viewport, state, config) {
     const palette = config.palette;
     const world = config.world;
+    const display = config.display;
     const layout = GC.Level.DECK_LAYOUT;
     const time = state.elapsed;
+    const viewW = viewport.viewWidth;
+    const viewH = viewport.viewHeight;
 
     // 1. Viewport-space abyssal background & caustic god-rays
     drawOceanBackdrop(ctx, viewW, viewH, palette, time);
     drawLightRays(ctx, viewW, viewH, state.rays, time);
 
-    // 2. Responsive virtual-world space centered on screen
-    const scale = Math.min(viewW / world.width, viewH / world.height);
-    const offsetX = (viewW - world.width * scale) * 0.5;
-    const offsetY = (viewH - world.height * scale) * 0.5;
-
+    // 2. Fixed 1280x720 gameplay area centered & uniformly scaled
     ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
+    ctx.translate(viewport.offsetX, viewport.offsetY);
+    ctx.scale(viewport.scale, viewport.scale);
+    ctx.beginPath();
+    ctx.rect(0, 0, world.width, world.height);
+    ctx.clip();
 
     drawReefLayers(ctx, palette);
     drawKelp(ctx, state.kelp, "back", palette, time);
@@ -866,7 +918,8 @@
 
     ctx.restore();
 
-    // 3. Viewport-space atmospheric vignette
+    // 3. Viewport-space framing & atmospheric vignette
+    drawGameplayAreaFrame(ctx, viewport, world, display);
     drawVignette(ctx, viewW, viewH);
   }
 

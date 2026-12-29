@@ -10,6 +10,13 @@
       centerX: 640,
       centerY: 360,
     },
+    display: {
+      maxDpr: 2,
+      minWidth: 320,
+      minHeight: 180,
+      outsideDimAlpha: 0.52,
+      gameplayBorderColor: "rgba(216, 165, 82, 0.25)",
+    },
     timing: {
       maxDeltaSeconds: 0.05,
     },

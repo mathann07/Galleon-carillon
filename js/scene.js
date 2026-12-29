@@ -927,7 +927,9 @@
       GC.Chords.drawChordSystem(ctx, state.chords, config, time);
     }
 
-    if (state.gravity && GC.Gravity) {
+    if (state.hud && GC.Hud) {
+      GC.Hud.drawHud(ctx, state, config);
+    } else if (state.gravity && GC.Gravity) {
       GC.Gravity.drawGravityHud(ctx, state.gravity, config);
     }
 

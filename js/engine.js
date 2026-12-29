@@ -16,6 +16,7 @@
     state.ballast = GC.Ballast.createBallastSystem();
     state.chords = GC.Chords.createChordSystem();
     state.gravity = GC.Gravity.createGravitySystem();
+    state.hud = GC.Hud.createHudState();
     state.gameOver = false;
     state.gameOverReason = "";
     const input = GC.Input.createInput();
@@ -28,6 +29,7 @@
       state.ballast = GC.Ballast.createBallastSystem();
       state.chords = GC.Chords.createChordSystem();
       state.gravity = GC.Gravity.createGravitySystem();
+      state.hud = GC.Hud.createHudState();
       state.gameOver = false;
       state.gameOverReason = "";
     }
@@ -35,7 +37,20 @@
     function handleBellStruck(bell) {
       if (state.gameOver) return;
       GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
+      const prevUnlocked = state.chords.chords.filter(function (c) { return c.unlocked; }).length;
+      const prevWrong = state.chords.wrongFlash;
       GC.Chords.handleBellStrike(state.chords, bell, state.mechanisms, audio);
+      const newUnlocked = state.chords.chords.filter(function (c) { return c.unlocked; }).length;
+
+      GC.Hud.recordAction(state.hud);
+      if (newUnlocked > prevUnlocked) {
+        GC.Hud.showFeedback(state.hud, "success", "\u2713 CHORD COMPLETE \u00B7 GATE UNLOCKED");
+      } else if (state.chords.wrongFlash > prevWrong) {
+        GC.Hud.showFeedback(state.hud, "error", "\u2715 INCORRECT BELL (" + bell.note + ") \u00B7 RESET");
+      } else {
+        GC.Hud.showFeedback(state.hud, "success", "\u266A STRUCK " + bell.note);
+      }
+
       const shifted = GC.Gravity.registerAction(state.gravity, audio);
       if (shifted) {
         GC.Ballast.triggerGravityImpulse(state.ballast, GC.Gravity.getDirection(state.gravity));
@@ -222,6 +237,7 @@
         GC.Mechanisms.updateMechanisms(state.mechanisms, dt);
         GC.Chords.updateChordSystem(state.chords, dt);
         GC.Gravity.updateGravitySystem(state.gravity, dt);
+        GC.Hud.updateHud(state.hud, dt);
         canvas.style.cursor = hoveredBell ? "pointer" : "default";
       } else {
         canvas.style.cursor = "pointer";

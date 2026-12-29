@@ -3,10 +3,11 @@
 
   const GC = (global.GalleonCarillon = global.GalleonCarillon || {});
 
-  function createHudState() {
+  function createHudState(levelNumber) {
+    const lvl = levelNumber === 2 ? 2 : 1;
     return {
-      level: 1,
-      levelName: "Sunken Deck",
+      level: lvl,
+      levelName: lvl === 2 ? "Split-Hull Depths" : "Sunken Deck",
       totalActions: 0,
       feedback: null, // { type: "success"|"error", text: string, timer: number, maxTimer: number }
       edgeFlashAlpha: 0,

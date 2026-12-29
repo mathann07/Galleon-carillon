@@ -60,8 +60,16 @@
     },
   ];
 
-  function createBallastSystem() {
-    const cannons = CANNON_SPECS.map(function (c) {
+  const LEVEL2_CANNON_SPECS = [
+    { id: "l2-cannon-1", x: 248, y: 418, width: 40, height: 28, mass: 2.0, facing: -1 },
+    { id: "l2-cannon-2", x: 430, y: 528, width: 40, height: 28, mass: 2.3, facing: 1 },
+    { id: "l2-cannon-3", x: 640, y: 528, width: 40, height: 28, mass: 2.5, facing: -1 },
+    { id: "l2-cannon-4", x: 820, y: 528, width: 40, height: 28, mass: 2.2, facing: 1 },
+  ];
+
+  function createBallastSystem(levelNumber) {
+    const cannonSpecs = levelNumber === 2 ? LEVEL2_CANNON_SPECS : CANNON_SPECS;
+    const cannons = cannonSpecs.map(function (c) {
       return {
         id: c.id,
         x: c.x,

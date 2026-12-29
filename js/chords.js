@@ -36,8 +36,42 @@
     },
   ];
 
-  function createChordSystem() {
-    const chords = CHORD_SPECS.map(function (spec) {
+  const LEVEL2_CHORD_SPECS = [
+    {
+      id: "l2-gate-port",
+      name: "Split-Hull Triad",
+      sequence: ["bell-c4", "bell-d4", "bell-e4", "bell-g4"],
+      notes: ["C4", "D4", "E4", "G4"],
+      colors: ["#f0b35a", "#68e2db", "#ff9b73", "#9fd8ff"],
+      freqs: [261.63, 293.66, 329.63, 392.0],
+      gate: { x: 332, y: 342, width: 14, height: 104, orientation: "vertical" },
+      glowRgb: "104, 226, 219",
+    },
+    {
+      id: "l2-gate-starboard",
+      name: "Abyssal Seventh",
+      sequence: ["bell-e4", "bell-g4", "bell-a4", "bell-c5"],
+      notes: ["E4", "G4", "A4", "C5"],
+      colors: ["#ff9b73", "#9fd8ff", "#7be0a8", "#d48cff"],
+      freqs: [329.63, 392.0, 440.0, 523.25],
+      gate: { x: 922, y: 326, width: 14, height: 104, orientation: "vertical" },
+      glowRgb: "123, 224, 168",
+    },
+    {
+      id: "l2-gate-sanctum",
+      name: "Grand Carillon",
+      sequence: ["bell-c4", "bell-e4", "bell-a4", "bell-c5"],
+      notes: ["C4", "E4", "A4", "C5"],
+      colors: ["#f0b35a", "#ff9b73", "#7be0a8", "#d48cff"],
+      freqs: [261.63, 329.63, 440.0, 523.25],
+      gate: { x: 582, y: 202, width: 136, height: 12, orientation: "horizontal" },
+      glowRgb: "212, 140, 255",
+    },
+  ];
+
+  function createChordSystem(levelNumber) {
+    const specs = levelNumber === 2 ? LEVEL2_CHORD_SPECS : CHORD_SPECS;
+    const chords = specs.map(function (spec) {
       return {
         id: spec.id,
         name: spec.name,

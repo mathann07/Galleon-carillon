@@ -10,13 +10,14 @@
     }
 
     const state = GC.Entities.createInitialState(config);
+    state.currentLevel = 1;
     state.player = GC.Player.createPlayer(config);
     state.bells = GC.Bells.createBells();
     state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
-    state.ballast = GC.Ballast.createBallastSystem();
-    state.chords = GC.Chords.createChordSystem();
+    state.ballast = GC.Ballast.createBallastSystem(state.currentLevel);
+    state.chords = GC.Chords.createChordSystem(state.currentLevel);
     state.gravity = GC.Gravity.createGravitySystem();
-    state.hud = GC.Hud.createHudState();
+    state.hud = GC.Hud.createHudState(state.currentLevel);
     state.tutorial = GC.Tutorial.createTutorialState();
     state.gameOver = false;
     state.levelComplete = false;
@@ -24,15 +25,18 @@
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
 
-    function resetGame() {
+    function resetGame(levelNumber) {
+      if (typeof levelNumber === "number") {
+        state.currentLevel = levelNumber;
+      }
       state.player = GC.Player.createPlayer(config);
       state.bells = GC.Bells.createBells();
       state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
-      state.ballast = GC.Ballast.createBallastSystem();
-      state.chords = GC.Chords.createChordSystem();
+      state.ballast = GC.Ballast.createBallastSystem(state.currentLevel);
+      state.chords = GC.Chords.createChordSystem(state.currentLevel);
       state.gravity = GC.Gravity.createGravitySystem();
-      state.hud = GC.Hud.createHudState();
-      state.tutorial = GC.Tutorial.createTutorialState();
+      state.hud = GC.Hud.createHudState(state.currentLevel);
+      state.tutorial = state.currentLevel === 1 ? GC.Tutorial.createTutorialState() : null;
       state.gameOver = false;
       state.levelComplete = false;
       state.gameOverReason = "";
@@ -157,8 +161,12 @@
 
     function handlePointerDown(e) {
       audio.unlock();
-      if (state.gameOver || state.levelComplete) {
-        resetGame();
+      if (state.levelComplete) {
+        resetGame(state.currentLevel === 1 ? 2 : 1);
+        return;
+      }
+      if (state.gameOver) {
+        resetGame(state.currentLevel);
         return;
       }
       const worldPos = screenToWorld(e.clientX, e.clientY);
@@ -175,9 +183,23 @@
 
     function handleFirstKeyDown(e) {
       audio.unlock();
-      if (state.gameOver || state.levelComplete) {
+      if (e && e.code === "Digit1" && !e.repeat) {
+        resetGame(1);
+        return;
+      }
+      if (e && e.code === "Digit2" && !e.repeat) {
+        resetGame(2);
+        return;
+      }
+      if (state.levelComplete) {
         if (e && (e.code === "KeyR" || e.code === "Enter" || e.code === "Space")) {
-          resetGame();
+          resetGame(state.currentLevel === 1 ? 2 : 1);
+        }
+        return;
+      }
+      if (state.gameOver) {
+        if (e && (e.code === "KeyR" || e.code === "Enter" || e.code === "Space")) {
+          resetGame(state.currentLevel);
         }
         return;
       }

@@ -955,7 +955,8 @@
       ctx.fillStyle = "#68e2db";
       ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
       ctx.shadowBlur = 12;
-      ctx.fillText("LEVEL 1 COMPLETE", world.centerX, world.centerY - 40);
+      const lvlNum = state.currentLevel || 1;
+      ctx.fillText("LEVEL " + lvlNum + " COMPLETE", world.centerX, world.centerY - 40);
 
       ctx.font = "18px Georgia, serif";
       ctx.fillStyle = "#efd49d";
@@ -973,7 +974,11 @@
 
       ctx.font = "bold 14px Georgia, serif";
       ctx.fillStyle = "#f0c878";
-      ctx.fillText("Press R, ENTER, SPACE or Click to Replay", world.centerX, world.centerY + 76);
+      ctx.fillText(
+        lvlNum === 1 ? "Press ENTER / Click for Level 2" : "Press ENTER / Click to Replay Level 1",
+        world.centerX,
+        world.centerY + 76
+      );
       ctx.restore();
     } else if (state.gameOver) {
       ctx.save();

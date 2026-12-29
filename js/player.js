@@ -99,7 +99,7 @@
     }
   }
 
-  function updatePlayer(player, input, layout, config, dt, elapsed, cannons, extraColliders) {
+  function updatePlayer(player, input, layout, config, dt, elapsed, cannons, extraColliders, gravityDir) {
     const pCfg = config.player;
     const world = config.world;
     const move = input.getMoveVector();
@@ -124,6 +124,12 @@
       player.vy += (targetVy - player.vy) * accelFactor;
     } else {
       player.vy += (0 - player.vy) * dragFactor;
+    }
+
+    // Subtle directional underwater gravity pull
+    if (gravityDir) {
+      player.vx += gravityDir.x * 110 * dt;
+      player.vy += gravityDir.y * 110 * dt;
     }
 
     if (Math.abs(player.vx) < 1) player.vx = 0;

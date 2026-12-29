@@ -149,36 +149,46 @@
     });
   }
 
-  function updateBallastSystem(system, layout, mechanisms, config, audio, dt, elapsed) {
+  function updateBallastSystem(system, layout, mechanisms, config, audio, dt, elapsed, gravityDir) {
     const world = config.world;
     const floorY = config.player.seabedFloorY;
     const colliders = getStaticColliders(layout, elapsed);
 
-    const gravity = 340;
-    const waterDragX = 1.8;
-    const deckFriction = 7.2;
+    const gx = gravityDir ? gravityDir.x : 0;
+    const gy = gravityDir ? gravityDir.y : 1;
+    const gravityMag = 320;
+    const waterDrag = 1.6;
+    const deckFriction = 6.8;
 
     // 1. Physics & collision for each movable cannon ballast
     for (let i = 0; i < system.cannons.length; i += 1) {
       const c = system.cannons[i];
 
-      // Underwater gravity
-      c.vy += gravity * dt;
-      c.vy *= Math.exp(-1.5 * dt);
+      // Directional underwater gravity
+      c.vx += gx * gravityMag * dt;
+      c.vy += gy * gravityMag * dt;
 
-      // Friction when resting on deck, water drag when falling
-      const damp = c.grounded ? deckFriction : waterDragX;
-      c.vx *= Math.exp(-damp * dt);
+      // Apply drag along gravity axis and friction along perpendicular surface axis
+      if (gx === 0) {
+        c.vy *= Math.exp(-waterDrag * dt);
+        c.vx *= Math.exp(-(c.grounded ? deckFriction : waterDrag) * dt);
+      } else {
+        c.vx *= Math.exp(-waterDrag * dt);
+        c.vy *= Math.exp(-(c.grounded ? deckFriction : waterDrag) * dt);
+      }
       if (Math.abs(c.vx) < 1.2) c.vx = 0;
+      if (Math.abs(c.vy) < 1.2) c.vy = 0;
 
       // X movement & collision
       c.x += c.vx * dt;
       if (c.x < 0) {
         c.x = 0;
         c.vx = 0;
+        if (gx < 0) c.grounded = true;
       } else if (c.x + c.width > world.width) {
         c.x = world.width - c.width;
         c.vx = 0;
+        if (gx > 0) c.grounded = true;
       }
 
       for (let k = 0; k < colliders.length; k += 1) {
@@ -212,12 +222,16 @@
 
       // Y movement & collision
       c.y += c.vy * dt;
-      c.grounded = false;
+      if (gx === 0) c.grounded = false;
 
-      if (c.y + c.height > floorY) {
+      if (c.y < 0) {
+        c.y = 0;
+        c.vy = 0;
+        if (gy < 0) c.grounded = true;
+      } else if (c.y + c.height > floorY) {
         c.y = floorY - c.height;
         c.vy = 0;
-        c.grounded = true;
+        if (gy > 0) c.grounded = true;
       }
 
       for (let k = 0; k < colliders.length; k += 1) {
@@ -225,9 +239,10 @@
         if (aabbOverlap(c, box)) {
           if (c.vy >= 0) {
             c.y = box.y - c.height;
-            c.grounded = true;
+            if (gy > 0) c.grounded = true;
           } else {
             c.y = box.y + box.height;
+            if (gy < 0) c.grounded = true;
           }
           c.vy = 0;
         }

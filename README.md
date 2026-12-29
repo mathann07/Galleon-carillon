@@ -16,6 +16,7 @@ Galleon carillon/
     ├── bells.js        # Tuned deck bells with unique musical tones and visual styles
     ├── mechanisms.js   # Ropes, rotating pulleys, and reactive ballast counterweights
     ├── chords.js       # Harmonic chord sequences and acoustic gate unlocks
+    ├── gravity.js      # 90-degree clockwise gravity rotation every 5 actions
     ├── ballast.js      # Movable cannon ballast physics, collisions, and lock plates
     ├── input.js        # Keyboard controls (Arrow keys, WASD, Space/E)
     ├── player.js       # Player diver character, animations, and AABB collision detection

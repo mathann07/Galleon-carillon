@@ -927,6 +927,10 @@
       GC.Chords.drawChordSystem(ctx, state.chords, config, time);
     }
 
+    if (state.gravity && GC.Gravity) {
+      GC.Gravity.drawGravityHud(ctx, state.gravity, config);
+    }
+
     if (state.player && GC.Player) {
       GC.Player.drawPlayer(ctx, state.player, config);
     }

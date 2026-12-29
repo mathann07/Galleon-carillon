@@ -106,12 +106,20 @@
     };
   }
 
-  function updateState(state, dt) {
+  function updateState(state, dt, gravityDir) {
     state.elapsed += dt;
+    const gx = gravityDir ? gravityDir.x : 0;
+    const gy = gravityDir ? gravityDir.y : 1;
 
     for (let i = 0; i < state.bubbles.length; i += 1) {
       const bubble = state.bubbles[i];
-      bubble.y -= bubble.speedY * dt;
+      // Bubbles rise opposite to the active gravity direction
+      bubble.x -= gx * bubble.speedY * 0.75 * dt;
+      bubble.y -= gy * bubble.speedY * dt;
+
+      if (bubble.x < -200) bubble.x = 1480;
+      if (bubble.x > 1480) bubble.x = -200;
+      if (bubble.y > 820) bubble.y = -40;
 
       if (bubble.y < -40) {
         if (bubble.origin === "hull") {

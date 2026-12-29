@@ -15,12 +15,14 @@
     state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
     state.ballast = GC.Ballast.createBallastSystem();
     state.chords = GC.Chords.createChordSystem();
+    state.gravity = GC.Gravity.createGravitySystem();
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
 
     function handleBellStruck(bell) {
       GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
       GC.Chords.handleBellStrike(state.chords, bell, state.mechanisms, audio);
+      GC.Gravity.registerAction(state.gravity, audio);
     }
 
     const world = config.world;
@@ -129,6 +131,7 @@
       audio.unlock();
       if (e && e.code === "KeyR" && !e.repeat) {
         GC.Chords.closeAllGates(state.chords, audio);
+        GC.Gravity.registerAction(state.gravity, audio);
       }
     }
 
@@ -146,7 +149,8 @@
       const dt = Math.min(Math.max(rawDelta, 0), config.timing.maxDeltaSeconds);
       lastTimestamp = timestamp;
 
-      GC.Entities.updateState(state, dt);
+      const gravityDir = GC.Gravity.getDirection(state.gravity);
+      GC.Entities.updateState(state, dt, gravityDir);
       const gateColliders = GC.Chords.getLockedGateColliders(state.chords);
       GC.Player.updatePlayer(
         state.player,
@@ -156,7 +160,8 @@
         dt,
         state.elapsed,
         state.ballast.cannons,
-        gateColliders
+        gateColliders,
+        gravityDir
       );
       GC.Ballast.updateBallastSystem(
         state.ballast,
@@ -165,7 +170,8 @@
         config,
         audio,
         dt,
-        state.elapsed
+        state.elapsed,
+        gravityDir
       );
       const hoveredBell = GC.Bells.updateBells(
         state.bells,
@@ -178,6 +184,7 @@
       );
       GC.Mechanisms.updateMechanisms(state.mechanisms, dt);
       GC.Chords.updateChordSystem(state.chords, dt);
+      GC.Gravity.updateGravitySystem(state.gravity, dt);
       canvas.style.cursor = hoveredBell ? "pointer" : "default";
 
       GC.Scene.render(ctx, viewport, state, config);

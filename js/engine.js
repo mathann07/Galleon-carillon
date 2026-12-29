@@ -14,11 +14,13 @@
     state.bells = GC.Bells.createBells();
     state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
     state.ballast = GC.Ballast.createBallastSystem();
+    state.chords = GC.Chords.createChordSystem();
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
 
     function handleBellStruck(bell) {
       GC.Mechanisms.triggerMechanism(state.mechanisms, bell.id);
+      GC.Chords.handleBellStrike(state.chords, bell, state.mechanisms, audio);
     }
 
     const world = config.world;
@@ -170,6 +172,7 @@
         handleBellStruck
       );
       GC.Mechanisms.updateMechanisms(state.mechanisms, dt);
+      GC.Chords.updateChordSystem(state.chords, dt);
       canvas.style.cursor = hoveredBell ? "pointer" : "default";
 
       GC.Scene.render(ctx, viewport, state, config);

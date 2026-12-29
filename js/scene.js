@@ -923,6 +923,10 @@
       GC.Ballast.drawBallastSystem(ctx, state.ballast, config, time);
     }
 
+    if (state.chords && GC.Chords) {
+      GC.Chords.drawChordSystem(ctx, state.chords, config, time);
+    }
+
     if (state.player && GC.Player) {
       GC.Player.drawPlayer(ctx, state.player, config);
     }

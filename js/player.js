@@ -99,7 +99,7 @@
     }
   }
 
-  function updatePlayer(player, input, layout, config, dt, elapsed) {
+  function updatePlayer(player, input, layout, config, dt, elapsed, cannons) {
     const pCfg = config.player;
     const world = config.world;
     const move = input.getMoveVector();
@@ -153,6 +153,24 @@
       }
     }
 
+    // Pushable cannon ballast horizontal interaction
+    if (cannons) {
+      for (let i = 0; i < cannons.length; i += 1) {
+        const can = cannons[i];
+        if (aabbOverlap(player, can)) {
+          const pushPower = 1 / Math.max(1, can.mass);
+          if (player.vx > 0) {
+            player.x = can.x - player.width;
+            can.vx = Math.max(can.vx, player.vx * 0.72 * pushPower + 45);
+          } else if (player.vx < 0) {
+            player.x = can.x + can.width;
+            can.vx = Math.min(can.vx, player.vx * 0.72 * pushPower - 45);
+          }
+          player.vx *= 0.65;
+        }
+      }
+    }
+
     // Axis-separated collision resolution: Y second
     player.y += player.vy * dt;
     player.grounded = false;
@@ -187,6 +205,22 @@
           }
         }
         player.vy = 0;
+      }
+    }
+
+    // Stand on top of cannon ballasts vertically
+    if (cannons) {
+      for (let i = 0; i < cannons.length; i += 1) {
+        const can = cannons[i];
+        if (aabbOverlap(player, can)) {
+          if (player.vy >= 0) {
+            player.y = can.y - player.height;
+            player.grounded = true;
+          } else {
+            player.y = can.y + can.height;
+          }
+          player.vy = 0;
+        }
       }
     }
 

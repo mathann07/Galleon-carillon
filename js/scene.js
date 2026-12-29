@@ -919,6 +919,10 @@
       GC.Bells.drawBells(ctx, state.bells, time, config);
     }
 
+    if (state.ballast && GC.Ballast) {
+      GC.Ballast.drawBallastSystem(ctx, state.ballast, config, time);
+    }
+
     if (state.player && GC.Player) {
       GC.Player.drawPlayer(ctx, state.player, config);
     }

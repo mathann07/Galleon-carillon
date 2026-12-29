@@ -13,6 +13,7 @@
     state.player = GC.Player.createPlayer(config);
     state.bells = GC.Bells.createBells();
     state.mechanisms = GC.Mechanisms.createMechanisms(state.bells);
+    state.ballast = GC.Ballast.createBallastSystem();
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
 
@@ -141,7 +142,24 @@
       lastTimestamp = timestamp;
 
       GC.Entities.updateState(state, dt);
-      GC.Player.updatePlayer(state.player, input, GC.Level.DECK_LAYOUT, config, dt, state.elapsed);
+      GC.Player.updatePlayer(
+        state.player,
+        input,
+        GC.Level.DECK_LAYOUT,
+        config,
+        dt,
+        state.elapsed,
+        state.ballast.cannons
+      );
+      GC.Ballast.updateBallastSystem(
+        state.ballast,
+        GC.Level.DECK_LAYOUT,
+        state.mechanisms,
+        config,
+        audio,
+        dt,
+        state.elapsed
+      );
       const hoveredBell = GC.Bells.updateBells(
         state.bells,
         state.player,

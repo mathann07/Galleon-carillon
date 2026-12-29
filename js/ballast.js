@@ -101,6 +101,7 @@
     });
 
     return {
+      level: levelNumber === 2 ? 2 : 1,
       cannons: cannons,
       plates: plates,
       engagedCount: 0,
@@ -197,6 +198,11 @@
     // 1. Physics & collision for each movable cannon ballast
     for (let i = 0; i < system.cannons.length; i += 1) {
       const c = system.cannons[i];
+
+      // Level 2 moving cannon ballast surge from underwater currents
+      if (system.level === 2 && gx === 0) {
+        c.vx += Math.sin(elapsed * 1.3 + i * 1.7) * 58 * dt;
+      }
 
       // Directional underwater gravity
       c.vx += gx * gravityMag * dt;

@@ -98,7 +98,11 @@
       const active = chords.chords[chords.activeIndex];
       ctx.font = "bold 10px Georgia, serif";
       ctx.fillStyle = "#efd49d";
-      ctx.fillText("CHORD: " + active.name.toUpperCase(), 28, 68);
+      const timerLabel =
+        chords.comboLimit > 0 && chords.progress > 0
+          ? "  (" + chords.comboTimer.toFixed(1) + "s)"
+          : "";
+      ctx.fillText("CHORD: " + active.name.toUpperCase() + timerLabel, 28, 68);
 
       for (let i = 0; i < active.notes.length; i += 1) {
         const px = 28 + i * 48;

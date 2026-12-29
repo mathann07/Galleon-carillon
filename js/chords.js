@@ -94,10 +94,13 @@
     });
 
     return {
+      level: levelNumber === 2 ? 2 : 1,
       chords: chords,
       activeIndex: 0,
       progress: 0,
       wrongFlash: 0,
+      comboTimer: 0,
+      comboLimit: levelNumber === 2 ? 6.5 : 0,
       unlockBannerTimer: 0,
       lastUnlockedName: "",
       allUnlocked: false,
@@ -126,10 +129,14 @@
 
     if (bell.id === expectedBellId) {
       system.progress += 1;
+      if (system.comboLimit > 0) {
+        system.comboTimer = system.comboLimit;
+      }
 
       if (system.progress >= current.sequence.length) {
         // Chord complete: unlock acoustic gate!
         current.unlocked = true;
+        system.comboTimer = 0;
         system.lastUnlockedName = current.name;
         system.unlockBannerTimer = 2.6;
 
@@ -214,6 +221,16 @@
     }
     if (system.unlockBannerTimer > 0) {
       system.unlockBannerTimer = Math.max(0, system.unlockBannerTimer - dt);
+    }
+
+    // Tighter chord timing window for Level 2
+    if (system.comboLimit > 0 && system.progress > 0 && !system.allUnlocked) {
+      system.comboTimer -= dt;
+      if (system.comboTimer <= 0) {
+        system.comboTimer = 0;
+        system.progress = 0;
+        system.wrongFlash = 0.7;
+      }
     }
 
     for (let i = 0; i < system.chords.length; i += 1) {

@@ -16,9 +16,21 @@
       grounded: false,
       animState: "idle",
       animTime: 0,
+      strikeTimer: 0,
+      strikeDuration: 0.28,
       bubbleTimer: 0,
       trailBubbles: [],
     };
+  }
+
+  function triggerStrike(player, targetX) {
+    if (typeof targetX === "number") {
+      const cx = player.x + player.width * 0.5;
+      if (Math.abs(targetX - cx) > 4) {
+        player.facing = targetX >= cx ? 1 : -1;
+      }
+    }
+    player.strikeTimer = player.strikeDuration;
   }
 
   function aabbOverlap(a, b) {
@@ -190,6 +202,10 @@
       player.animState = "idle";
     }
 
+    if (player.strikeTimer > 0) {
+      player.strikeTimer = Math.max(0, player.strikeTimer - dt);
+    }
+
     player.animTime += dt * (isMoving ? 1.35 : 0.8);
     updateTrailBubbles(player, dt, isMoving);
   }
@@ -287,17 +303,44 @@
     ctx.fillStyle = palette.brassLight;
     ctx.fillRect(1, 3.5, 4, 4);
 
-    // Front arm
+    // Front arm (with brass striker swing during strike)
+    const strikeProgress = player.strikeTimer > 0 ? 1 - player.strikeTimer / player.strikeDuration : 0;
+    const strikeAngle = player.strikeTimer > 0 ? -1.8 + Math.sin(strikeProgress * Math.PI) * 1.65 : armSwing;
+
     ctx.save();
     ctx.translate(2, -4);
-    ctx.rotate(armSwing);
+    ctx.rotate(strikeAngle);
     ctx.fillStyle = "#263d4d";
     ctx.fillRect(-2.5, 0, 5, 13);
     ctx.fillStyle = palette.brassDark;
     ctx.beginPath();
     ctx.arc(0, 14, 2.6, 0, Math.PI * 2);
     ctx.fill();
+
+    // Brass carillon mallet & swing arc when striking
+    if (player.strikeTimer > 0) {
+      ctx.strokeStyle = palette.brassLight;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 14);
+      ctx.lineTo(10, 18);
+      ctx.stroke();
+
+      ctx.fillStyle = palette.lanternCore;
+      ctx.beginPath();
+      ctx.arc(11, 18.5, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
+
+    if (player.strikeTimer > 0) {
+      const arcAlpha = Math.sin(strikeProgress * Math.PI) * 0.65;
+      ctx.strokeStyle = "rgba(255, 224, 150, " + arcAlpha.toFixed(3) + ")";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(8, -2, 22, -0.9, 0.55);
+      ctx.stroke();
+    }
 
     // Brass diving helmet
     const helmGrad = ctx.createLinearGradient(-9, -24, 9, -6);
@@ -328,6 +371,7 @@
 
   GC.Player = {
     createPlayer: createPlayer,
+    triggerStrike: triggerStrike,
     updatePlayer: updatePlayer,
     drawPlayer: drawPlayer,
   };

@@ -48,6 +48,20 @@
       const decay = preset.decay || 2.4;
       const brightness = preset.brightness || 1.0;
 
+      // Crisp metallic striker impact transient
+      const impactOsc = audioCtx.createOscillator();
+      const impactGain = audioCtx.createGain();
+      impactOsc.type = "triangle";
+      impactOsc.frequency.setValueAtTime(frequency * 4.2, now);
+      impactOsc.frequency.exponentialRampToValueAtTime(frequency * 1.8, now + 0.045);
+      impactGain.gain.setValueAtTime(0.0001, now);
+      impactGain.gain.exponentialRampToValueAtTime(0.32 * brightness, now + 0.004);
+      impactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+      impactOsc.connect(impactGain);
+      impactGain.connect(underwaterFilter);
+      impactOsc.start(now);
+      impactOsc.stop(now + 0.075);
+
       // Inharmonic carillon bell partials: fundamental, minor 3rd hum, fifth, octave, shimmer
       const partials = [
         { ratio: 0.5, gain: 0.22, dec: decay * 1.15, type: "sine" },

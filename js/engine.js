@@ -32,6 +32,7 @@
     let lastTimestamp = 0;
     let rafId = null;
     let resizeObserver = null;
+    let hoverWorldPos = null;
 
     function updateViewportMetrics() {
       const container = canvas.parentElement;
@@ -93,10 +94,20 @@
       }
     }
 
+    function handlePointerMove(e) {
+      hoverWorldPos = screenToWorld(e.clientX, e.clientY);
+    }
+
+    function handlePointerLeave() {
+      hoverWorldPos = null;
+      canvas.style.cursor = "default";
+    }
+
     function handlePointerDown(e) {
       audio.unlock();
       const worldPos = screenToWorld(e.clientX, e.clientY);
-      GC.Bells.ringBellAtPoint(state.bells, worldPos.x, worldPos.y, audio);
+      hoverWorldPos = worldPos;
+      GC.Bells.strikeBellAtPoint(state.bells, worldPos.x, worldPos.y, state.player, audio);
     }
 
     function handleFirstKeyDown() {
@@ -119,7 +130,16 @@
 
       GC.Entities.updateState(state, dt);
       GC.Player.updatePlayer(state.player, input, GC.Level.DECK_LAYOUT, config, dt, state.elapsed);
-      GC.Bells.updateBells(state.bells, state.player, input, audio, dt);
+      const hoveredBell = GC.Bells.updateBells(
+        state.bells,
+        state.player,
+        input,
+        audio,
+        dt,
+        hoverWorldPos
+      );
+      canvas.style.cursor = hoveredBell ? "pointer" : "default";
+
       GC.Scene.render(ctx, viewport, state, config);
 
       rafId = global.requestAnimationFrame(tick);
@@ -128,6 +148,8 @@
     function start() {
       updateViewportMetrics();
       input.attach();
+      canvas.addEventListener("pointermove", handlePointerMove);
+      canvas.addEventListener("pointerleave", handlePointerLeave);
       canvas.addEventListener("pointerdown", handlePointerDown);
       global.addEventListener("keydown", handleFirstKeyDown);
       global.addEventListener("resize", updateViewportMetrics);
@@ -150,6 +172,8 @@
         rafId = null;
       }
       input.detach();
+      canvas.removeEventListener("pointermove", handlePointerMove);
+      canvas.removeEventListener("pointerleave", handlePointerLeave);
       canvas.removeEventListener("pointerdown", handlePointerDown);
       global.removeEventListener("keydown", handleFirstKeyDown);
       global.removeEventListener("resize", updateViewportMetrics);

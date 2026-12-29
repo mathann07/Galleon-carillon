@@ -22,13 +22,13 @@
       down: false,
     };
 
-    let interactQueued = false;
+    let strikeQueued = false;
 
     function onKeyDown(e) {
-      if (e.code === "Space" || e.code === "KeyE") {
+      if (e.code === "Space" || e.code === "KeyE" || e.code === "Enter") {
         e.preventDefault();
         if (!e.repeat) {
-          interactQueued = true;
+          strikeQueued = true;
         }
         return;
       }
@@ -50,7 +50,7 @@
       active.right = false;
       active.up = false;
       active.down = false;
-      interactQueued = false;
+      strikeQueued = false;
     }
 
     function attach() {
@@ -66,9 +66,9 @@
       onBlur();
     }
 
-    function consumeInteract() {
-      if (!interactQueued) return false;
-      interactQueued = false;
+    function consumeStrike() {
+      if (!strikeQueued) return false;
+      strikeQueued = false;
       return true;
     }
 
@@ -88,7 +88,8 @@
     return {
       attach: attach,
       detach: detach,
-      consumeInteract: consumeInteract,
+      consumeStrike: consumeStrike,
+      consumeInteract: consumeStrike,
       getMoveVector: getMoveVector,
       active: active,
     };

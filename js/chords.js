@@ -110,10 +110,13 @@
           alpha: 0.95,
         });
 
-        // Play the full harmonic chord simultaneously
+        // Play the full harmonic chord + gate open SFX
         if (audio) {
           for (let f = 0; f < current.freqs.length; f += 1) {
             audio.playBellTone(current.freqs[f], { decay: 3.1, brightness: 1.05 });
+          }
+          if (audio.playGateOpen) {
+            audio.playGateOpen();
           }
         }
 
@@ -137,6 +140,40 @@
     }
   }
 
+  function closeAllGates(system, audio) {
+    let anyClosed = false;
+    for (let i = 0; i < system.chords.length; i += 1) {
+      const ch = system.chords[i];
+      if (ch.unlocked) {
+        ch.unlocked = false;
+        anyClosed = true;
+      }
+    }
+    system.allUnlocked = false;
+    system.activeIndex = 0;
+    system.progress = 0;
+    if (anyClosed && audio && audio.playGateClose) {
+      audio.playGateClose();
+    }
+  }
+
+  function getLockedGateColliders(system) {
+    const colliders = [];
+    for (let i = 0; i < system.chords.length; i += 1) {
+      const ch = system.chords[i];
+      if (ch.openProgress < 0.75) {
+        colliders.push({
+          id: ch.id,
+          x: ch.gate.x,
+          y: ch.gate.y,
+          width: ch.gate.width,
+          height: ch.gate.height,
+        });
+      }
+    }
+    return colliders;
+  }
+
   function updateChordSystem(system, dt) {
     if (system.wrongFlash > 0) {
       system.wrongFlash = Math.max(0, system.wrongFlash - dt);
@@ -148,7 +185,9 @@
     for (let i = 0; i < system.chords.length; i += 1) {
       const ch = system.chords[i];
       if (ch.unlocked && ch.openProgress < 1) {
-        ch.openProgress = Math.min(1, ch.openProgress + dt * 1.4);
+        ch.openProgress = Math.min(1, ch.openProgress + dt * 1.45);
+      } else if (!ch.unlocked && ch.openProgress > 0) {
+        ch.openProgress = Math.max(0, ch.openProgress - dt * 1.85);
       }
 
       for (let r = ch.unlockRipples.length - 1; r >= 0; r -= 1) {
@@ -188,9 +227,20 @@
 
     if (closedAmount <= 0.02) return;
 
-    // Shimmering harmonic barrier waves while locked
+    // Shimmering harmonic barrier & sliding brass shutter doors
     ctx.save();
-    ctx.globalAlpha = closedAmount * 0.85;
+    ctx.globalAlpha = Math.max(0.15, closedAmount * 0.92);
+
+    ctx.fillStyle = palette.brassDark;
+    if (g.orientation === "vertical") {
+      const panelH = g.height * 0.5 * closedAmount;
+      ctx.fillRect(g.x, g.y, g.width, panelH);
+      ctx.fillRect(g.x, g.y + g.height - panelH, g.width, panelH);
+    } else {
+      const panelW = g.width * 0.5 * closedAmount;
+      ctx.fillRect(g.x, g.y, panelW, g.height);
+      ctx.fillRect(g.x + g.width - panelW, g.y, panelW, g.height);
+    }
 
     const grad = ctx.createLinearGradient(g.x, g.y, g.x + g.width, g.y + g.height);
     grad.addColorStop(0, "rgba(" + chord.glowRgb + ", 0.14)");
@@ -334,6 +384,8 @@
   GC.Chords = {
     createChordSystem: createChordSystem,
     handleBellStrike: handleBellStrike,
+    closeAllGates: closeAllGates,
+    getLockedGateColliders: getLockedGateColliders,
     updateChordSystem: updateChordSystem,
     drawChordSystem: drawChordSystem,
   };

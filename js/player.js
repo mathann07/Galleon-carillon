@@ -99,7 +99,7 @@
     }
   }
 
-  function updatePlayer(player, input, layout, config, dt, elapsed, cannons) {
+  function updatePlayer(player, input, layout, config, dt, elapsed, cannons, extraColliders) {
     const pCfg = config.player;
     const world = config.world;
     const move = input.getMoveVector();
@@ -130,6 +130,11 @@
     if (Math.abs(player.vy) < 1) player.vy = 0;
 
     const colliders = getSolidColliders(layout, elapsed);
+    if (extraColliders && extraColliders.length) {
+      for (let e = 0; e < extraColliders.length; e += 1) {
+        colliders.push(extraColliders[e]);
+      }
+    }
 
     // Axis-separated collision resolution: X first
     player.x += player.vx * dt;

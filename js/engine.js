@@ -125,8 +125,11 @@
       );
     }
 
-    function handleFirstKeyDown() {
+    function handleFirstKeyDown(e) {
       audio.unlock();
+      if (e && e.code === "KeyR" && !e.repeat) {
+        GC.Chords.closeAllGates(state.chords, audio);
+      }
     }
 
     function tick(timestamp) {
@@ -144,6 +147,7 @@
       lastTimestamp = timestamp;
 
       GC.Entities.updateState(state, dt);
+      const gateColliders = GC.Chords.getLockedGateColliders(state.chords);
       GC.Player.updatePlayer(
         state.player,
         input,
@@ -151,7 +155,8 @@
         config,
         dt,
         state.elapsed,
-        state.ballast.cannons
+        state.ballast.cannons,
+        gateColliders
       );
       GC.Ballast.updateBallastSystem(
         state.ballast,

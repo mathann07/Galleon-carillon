@@ -92,9 +92,70 @@
       }
     }
 
+    function playGateOpen() {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc2.type = "sine";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+      osc2.frequency.setValueAtTime(240, now);
+      osc2.frequency.exponentialRampToValueAtTime(640, now + 0.65);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.28, now + 0.08);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+      osc.connect(env);
+      osc2.connect(env);
+      env.connect(underwaterFilter);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + 0.9);
+      osc2.stop(now + 0.9);
+    }
+
+    function playGateClose() {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(68, now + 0.38);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+      osc.connect(env);
+      env.connect(underwaterFilter);
+
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
     return {
       unlock: unlock,
       playBellTone: playBellTone,
+      playGateOpen: playGateOpen,
+      playGateClose: playGateClose,
     };
   }
 

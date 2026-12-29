@@ -54,7 +54,7 @@
       GC.Hud.recordAction(state.hud);
       if (state.chords.allUnlocked) {
         state.levelComplete = true;
-        GC.Hud.showFeedback(state.hud, "success", "\u2713 LEVEL 1 COMPLETE!");
+        GC.Hud.showFeedback(state.hud, "success", "\u2713 LEVEL " + state.currentLevel + " COMPLETE!");
         if (audio.playLevelComplete) audio.playLevelComplete();
         return;
       } else if (newUnlocked > prevUnlocked) {

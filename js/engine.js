@@ -21,6 +21,7 @@
     state.tutorial = GC.Tutorial.createTutorialState();
     state.gameOver = false;
     state.levelComplete = false;
+    state.paused = false;
     state.gameOverReason = "";
     const input = GC.Input.createInput();
     const audio = GC.Audio.createAudioEngine();
@@ -39,7 +40,19 @@
       state.tutorial = state.currentLevel === 1 ? GC.Tutorial.createTutorialState() : null;
       state.gameOver = false;
       state.levelComplete = false;
+      state.paused = false;
       state.gameOverReason = "";
+    }
+
+    function setPaused(paused) {
+      state.paused = Boolean(paused);
+      lastTimestamp = 0;
+    }
+
+    function togglePause() {
+      if (state.gameOver || state.levelComplete) return state.paused;
+      setPaused(!state.paused);
+      return state.paused;
     }
 
     function handleBellStruck(bell) {
@@ -229,7 +242,7 @@
       const gravityDir = GC.Gravity.getDirection(state.gravity);
       GC.Entities.updateState(state, dt, gravityDir);
 
-      if (!state.gameOver && !state.levelComplete) {
+      if (!state.gameOver && !state.levelComplete && !state.paused) {
         const gateColliders = GC.Chords.getLockedGateColliders(state.chords);
         GC.Player.updatePlayer(
           state.player,
@@ -323,6 +336,9 @@
     return {
       start: start,
       stop: stop,
+      resetGame: resetGame,
+      setPaused: setPaused,
+      togglePause: togglePause,
       resize: updateViewportMetrics,
       screenToWorld: screenToWorld,
       worldToScreen: worldToScreen,

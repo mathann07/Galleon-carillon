@@ -15,6 +15,57 @@
       <div class="title-divider" aria-hidden="true"></div>
       <p class="game-subtitle">Sunken Deck of the Abyss</p>
     </header>
+
+    <!-- In-game quick controls -->
+    <nav id="quick-controls" class="quick-controls hidden" aria-label="Game controls">
+      <button id="btn-pause" class="ui-pill" type="button" title="Pause (P / Esc)">Pause</button>
+      <button id="btn-restart" class="ui-pill" type="button" title="Restart (R)">Restart</button>
+      <button id="btn-menu" class="ui-pill" type="button" title="Main Menu">Menu</button>
+    </nav>
+
+    <!-- Main Menu Overlay -->
+    <section id="menu-overlay" class="ui-overlay" aria-label="Main Menu">
+      <div class="ui-card">
+        <h2 class="ui-card-title">Galleon Carillon</h2>
+        <p class="ui-card-subtitle">Select a dive to begin</p>
+        <div class="ui-btn-row">
+          <button id="btn-play-l1" class="ui-btn ui-btn-primary" type="button">Level 1 · Sunken Deck</button>
+          <button id="btn-play-l2" class="ui-btn" type="button">Level 2 · Split-Hull Depths</button>
+        </div>
+        <div class="ui-btn-row ui-btn-row-compact">
+          <button id="btn-instructions" class="ui-btn ui-btn-ghost" type="button">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instructions Overlay -->
+    <section id="instructions-overlay" class="ui-overlay hidden" aria-label="Instructions">
+      <div class="ui-card ui-card-wide">
+        <h2 class="ui-card-title">How to Play</h2>
+        <ul class="instructions-list">
+          <li><strong>Move:</strong> <code>WASD</code> or <code>Arrow Keys</code> to swim and walk across the deck.</li>
+          <li><strong>Strike Bells:</strong> Press <code>Space</code> / <code>E</code> / <code>Enter</code> near a bell, or click a bell directly.</li>
+          <li><strong>Harmonic Chords:</strong> Play the required sequence shown in the top-left HUD to unlock each acoustic gate.</li>
+          <li><strong>Gravity Shifts:</strong> Every <strong>5 actions</strong>, gravity rotates <strong>90° clockwise</strong> and shifts cannon ballasts!</li>
+          <li><strong>Danger:</strong> Avoid fast-moving, red-glowing cannon ballasts when gravity shifts.</li>
+          <li><strong>Controls:</strong> <code>P</code> / <code>Esc</code> to Pause · <code>R</code> to Restart · <code>1</code> / <code>2</code> to switch levels.</li>
+        </ul>
+        <button id="btn-close-instructions" class="ui-btn ui-btn-primary" type="button">Back to Menu</button>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pause-overlay" class="ui-overlay hidden" aria-label="Paused">
+      <div class="ui-card">
+        <h2 class="ui-card-title">Paused</h2>
+        <p class="ui-card-subtitle">Abyssal tide suspended</p>
+        <div class="ui-btn-row">
+          <button id="btn-resume" class="ui-btn ui-btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="ui-btn" type="button">Restart Level</button>
+          <button id="btn-pause-menu" class="ui-btn ui-btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="js/config.js"></script>

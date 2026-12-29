@@ -22,7 +22,17 @@
       down: false,
     };
 
+    let interactQueued = false;
+
     function onKeyDown(e) {
+      if (e.code === "Space" || e.code === "KeyE") {
+        e.preventDefault();
+        if (!e.repeat) {
+          interactQueued = true;
+        }
+        return;
+      }
+
       const action = KEY_BINDINGS[e.code];
       if (!action) return;
       e.preventDefault();
@@ -40,6 +50,7 @@
       active.right = false;
       active.up = false;
       active.down = false;
+      interactQueued = false;
     }
 
     function attach() {
@@ -53,6 +64,12 @@
       global.removeEventListener("keyup", onKeyUp);
       global.removeEventListener("blur", onBlur);
       onBlur();
+    }
+
+    function consumeInteract() {
+      if (!interactQueued) return false;
+      interactQueued = false;
+      return true;
     }
 
     function getMoveVector() {
@@ -71,6 +88,7 @@
     return {
       attach: attach,
       detach: detach,
+      consumeInteract: consumeInteract,
       getMoveVector: getMoveVector,
       active: active,
     };

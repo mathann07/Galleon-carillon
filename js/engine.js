@@ -11,7 +11,9 @@
 
     const state = GC.Entities.createInitialState(config);
     state.player = GC.Player.createPlayer(config);
+    state.bells = GC.Bells.createBells();
     const input = GC.Input.createInput();
+    const audio = GC.Audio.createAudioEngine();
 
     const world = config.world;
     const display = config.display;
@@ -91,6 +93,16 @@
       }
     }
 
+    function handlePointerDown(e) {
+      audio.unlock();
+      const worldPos = screenToWorld(e.clientX, e.clientY);
+      GC.Bells.ringBellAtPoint(state.bells, worldPos.x, worldPos.y, audio);
+    }
+
+    function handleFirstKeyDown() {
+      audio.unlock();
+    }
+
     function tick(timestamp) {
       if (document.hidden) {
         rafId = global.requestAnimationFrame(tick);
@@ -107,6 +119,7 @@
 
       GC.Entities.updateState(state, dt);
       GC.Player.updatePlayer(state.player, input, GC.Level.DECK_LAYOUT, config, dt, state.elapsed);
+      GC.Bells.updateBells(state.bells, state.player, input, audio, dt);
       GC.Scene.render(ctx, viewport, state, config);
 
       rafId = global.requestAnimationFrame(tick);
@@ -115,6 +128,8 @@
     function start() {
       updateViewportMetrics();
       input.attach();
+      canvas.addEventListener("pointerdown", handlePointerDown);
+      global.addEventListener("keydown", handleFirstKeyDown);
       global.addEventListener("resize", updateViewportMetrics);
       document.addEventListener("visibilitychange", handleVisibilityChange);
 
@@ -135,6 +150,8 @@
         rafId = null;
       }
       input.detach();
+      canvas.removeEventListener("pointerdown", handlePointerDown);
+      global.removeEventListener("keydown", handleFirstKeyDown);
       global.removeEventListener("resize", updateViewportMetrics);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (resizeObserver) {

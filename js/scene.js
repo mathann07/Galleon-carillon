@@ -587,7 +587,7 @@
     ctx.fill();
     ctx.restore();
 
-    // 2. Carillon Belfry Archway on the Quarterdeck
+    // 2. Carillon Belfry Archway on the Quarterdeck (side companion bells)
     ctx.save();
     ctx.strokeStyle = palette.hullTrim;
     ctx.lineWidth = 6;
@@ -597,9 +597,8 @@
     ctx.lineTo(1086, 344);
     ctx.lineTo(1086, 430);
     ctx.stroke();
-    drawCarillonBell(ctx, 1022, 348, 6.5, Math.sin(time * 0.9) * 0.09, palette);
-    drawCarillonBell(ctx, 1044, 348, 9.5, Math.sin(time * 0.9 + 0.4) * 0.075, palette);
-    drawCarillonBell(ctx, 1066, 348, 6.8, Math.sin(time * 0.9 + 0.8) * 0.09, palette);
+    drawCarillonBell(ctx, 1020, 348, 5.5, Math.sin(time * 0.9) * 0.08, palette);
+    drawCarillonBell(ctx, 1068, 348, 5.8, Math.sin(time * 0.9 + 0.8) * 0.08, palette);
     ctx.restore();
 
     // 3. Wooden Barrels
@@ -911,6 +910,10 @@
 
     drawShipStructuresAndProps(ctx, layout, palette, time);
     drawSeabedFloor(ctx, palette);
+
+    if (state.bells && GC.Bells) {
+      GC.Bells.drawBells(ctx, state.bells, time, config);
+    }
 
     if (state.player && GC.Player) {
       GC.Player.drawPlayer(ctx, state.player, config);

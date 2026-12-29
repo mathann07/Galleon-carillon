@@ -1,0 +1,90 @@
+(function (global) {
+  "use strict";
+
+  const GC = (global.GalleonCarillon = global.GalleonCarillon || {});
+
+  function createAudioEngine() {
+    let ctx = null;
+    let masterGain = null;
+    let underwaterFilter = null;
+
+    function ensureContext() {
+      if (ctx) return ctx;
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      ctx = new AudioCtx();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = 0.34;
+
+      // Subtle underwater warmth filter
+      underwaterFilter = ctx.createBiquadFilter();
+      underwaterFilter.type = "lowpass";
+      underwaterFilter.frequency.value = 2800;
+      underwaterFilter.Q.value = 0.8;
+
+      underwaterFilter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+      return ctx;
+    }
+
+    function unlock() {
+      const audioCtx = ensureContext();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+    }
+
+    function playBellTone(frequency, timbre) {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+
+      const now = audioCtx.currentTime;
+      const preset = timbre || {};
+      const decay = preset.decay || 2.4;
+      const brightness = preset.brightness || 1.0;
+
+      // Inharmonic carillon bell partials: fundamental, minor 3rd hum, fifth, octave, shimmer
+      const partials = [
+        { ratio: 0.5, gain: 0.22, dec: decay * 1.15, type: "sine" },
+        { ratio: 1.0, gain: 0.55, dec: decay, type: "sine" },
+        { ratio: 1.2, gain: 0.24, dec: decay * 0.78, type: "triangle" },
+        { ratio: 1.5, gain: 0.18, dec: decay * 0.62, type: "sine" },
+        { ratio: 2.0, gain: 0.2 * brightness, dec: decay * 0.5, type: "sine" },
+        { ratio: 2.756, gain: 0.11 * brightness, dec: decay * 0.32, type: "sine" },
+      ];
+
+      for (let i = 0; i < partials.length; i += 1) {
+        const p = partials[i];
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(frequency * p.ratio, now);
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.exponentialRampToValueAtTime(p.gain, now + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + p.dec);
+
+        osc.connect(env);
+        env.connect(underwaterFilter);
+
+        osc.start(now);
+        osc.stop(now + p.dec + 0.04);
+      }
+    }
+
+    return {
+      unlock: unlock,
+      playBellTone: playBellTone,
+    };
+  }
+
+  GC.Audio = {
+    createAudioEngine: createAudioEngine,
+  };
+})(window);
